@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Kinly marka renkleri (60-30-10 kuralı) */
+@theme {
+  --color-zemin: #0f1b17; /* %60 – arka plan */
+  --color-kart: #1f4b3d; /* %30 – kartlar */
+  --color-vurgu: #f47c9c; /* %10 – vurgu */
+  --color-yazi: #e9f2ee; /* ana yazı */
+  --color-yazi-2: #a9c4b8; /* ikincil yazı */
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-zemin);
+  color: var(--color-yazi);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}

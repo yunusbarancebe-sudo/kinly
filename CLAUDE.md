@@ -1,0 +1,62 @@
+# Kinly – proje hafızası
+
+@AGENTS.md
+
+## Kullanıcıyla çalışma şekli
+- Proje sahibi kodlama bilmiyor. Her adımı **Türkçe, sade dille** anlat.
+- Kullanıcıdan bir şey istenirken nereye tıklayacağını **tek tek** yaz (menü adı, buton adı).
+- Arayüz metinlerinin tamamı **Türkçe**.
+
+## Uygulama
+Kinly, ailenin ev stoğunu ve bütçesini yönettiği bir **PWA** (iPhone ve Android'de ana ekrana eklenen web uygulaması).
+Slogan: **"Evin ve bütçenin ortak defteri"**.
+
+- **Aile bazlı:** her aile kendi alanını kurar, eşini davet koduyla ekler, aileler birbirinin verisini göremez.
+- **Kiler:** kamerayla barkod okuma, stok ekleme/çıkarma, manuel giriş, ürün görseli, SKT takibi ve bildirimi, düşük stok uyarısı, ilaç dolabı, elimdekilerle tarif önerisi.
+- **Alışveriş:** ortak liste, fiş okuma, linkten wish list, fiyat geçmişi.
+- **Cüzdan:** maaş/gelir, harcama, kategori kırılımı ve analiz, sabit giderler ve abonelikler, bütçe limiti, taksit ve kredi kartı takibi, birikim hedefleri, israf raporu, garanti takibi.
+- **Siri/Kısayollar** ile listeye sesli ekleme.
+
+## Teknik
+- **Next.js 16 (App Router) + TypeScript + Tailwind CSS 4**, Turbopack. `cacheComponents` ve `partialPrefetching` açık.
+  - Bu Next.js sürümü yeni: kod yazmadan önce `node_modules/next/dist/docs/` içindeki ilgili rehbere bak.
+- **PWA:** `app/manifest.ts`, `public/sw.js` (service worker, `app/sw-register.tsx` ile yalnızca production'da kaydedilir), ikonlar.
+- **Veritabanı ve giriş:** Supabase (bölge **Frankfurt / eu-central-1**), satır bazlı güvenlik (**RLS**) ile aile ayrımı. Her tabloda `family_id` olacak; RLS politikaları kullanıcının üyesi olduğu aileyle sınırlayacak.
+- **Google Sheets:** barkod kataloğu ve gece yedekleri (sonraki fazlarda).
+- **Kod:** GitHub'da gizli `kinly` deposu. **Yayın:** Vercel (main dalına her push otomatik yayınlanır).
+- Ortam değişkenleri: `.env.example` şablon; gerçek değerler `.env.local` dosyasında (git'e girmez) ve Vercel → Settings → Environment Variables'da.
+
+### Dosya düzeni
+- `app/page.tsx` – açılış ekranı
+- `app/layout.tsx` – genel iskelet, Nunito yazı tipi, metadata/viewport (tema rengi, iOS ayarları)
+- `app/kinly-logo.tsx` – kavanoz logosu bileşeni
+- `app/globals.css` – marka renkleri Tailwind teması olarak (`bg-zemin`, `bg-kart`, `text-vurgu`, `text-yazi`, `text-yazi-2`)
+- `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` – tarayıcı ve iPhone ikonları
+- `public/icons/` – Android ikonları (192, 512, maskable 512)
+- `scripts/generate-icons.mjs` – tüm ikonları logodan yeniden üretir: `npm run icons`
+- `docs/yol-haritasi.md` – fazlar ve yapılacaklar
+
+### Komutlar
+- `npm run dev` – geliştirme sunucusu (http://localhost:3000)
+- `npm run build` – yayın derlemesi (push etmeden önce hatasız geçmeli)
+- `npm run lint` – kod kontrolü
+- `npm run icons` – ikonları yeniden üret
+
+### Windows notu
+Kullanıcının bilgisayarı Windows 11 / PowerShell. Node.js ve Git winget ile kuruldu. PowerShell'de `npm` yerine `npm.cmd`, `npx` yerine `npx.cmd` kullan.
+
+## Marka
+- **Koyu tema, 60-30-10 kuralı:**
+  - Zemin `#0F1B17` (%60)
+  - Kartlar `#1F4B3D` (%30)
+  - Vurgu `#F47C9C` (%10)
+  - Yazı `#E9F2EE`, ikincil yazı `#A9C4B8`
+- **Yazı tipi:** Nunito (kalın başlıklar). Marka adı her zaman küçük harf: **"kinly"**.
+- **Logo (kavanoz):** zümrüt `#1F4B3D` yuvarlak köşeli kare zemin üzerine:
+
+```svg
+<svg viewBox="0 0 100 100"><rect x="32" y="16" width="36" height="10" rx="4" fill="#F47C9C"/><rect x="24" y="30" width="52" height="54" rx="14" fill="none" stroke="#E9F2EE" stroke-width="6"/><path d="M50 72 C37 63 35 54 41 50 C45 47 50 50 50 53 C50 50 55 47 59 50 C65 54 63 63 50 72 Z" fill="#F47C9C"/></svg>
+```
+
+## Durum
+Güncel faz ve yapılacaklar için: [docs/yol-haritasi.md](docs/yol-haritasi.md)
