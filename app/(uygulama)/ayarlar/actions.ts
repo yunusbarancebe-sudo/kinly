@@ -21,6 +21,25 @@ export async function davetKodunuYenile(): Promise<KodYenileDurumu> {
   return {};
 }
 
+export type AdDurumu = { hata?: string; tamam?: boolean };
+
+// Kullanıcının aile içinde görünen adını değiştirir (RLS: sadece kendi satırı).
+export async function adiDegistir(_o: AdDurumu, formData: FormData): Promise<AdDurumu> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  if (!uid) redirect("/giris");
+
+  const ad = String(formData.get("ad") ?? "").trim().slice(0, 40);
+  if (!ad) return { hata: "Adını yaz." };
+
+  const { error } = await supabase.from("profiles").update({ display_name: ad }).eq("id", uid);
+  if (error) return { hata: "Ad kaydedilemedi. Tekrar dene." };
+
+  refresh();
+  return { tamam: true };
+}
+
 export async function cikisYap() {
   const supabase = await createClient();
   await supabase.auth.signOut();

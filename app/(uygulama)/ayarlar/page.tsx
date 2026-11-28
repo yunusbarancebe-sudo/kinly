@@ -4,6 +4,7 @@ import { Kart } from "@/components/ui";
 import { SayfaBasligi } from "@/components/sayfa-basligi";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { DavetKodu } from "./davet-kodu";
+import { AdFormu } from "./ad-formu";
 import { cikisYap } from "./actions";
 
 export const metadata: Metadata = { title: "Ayarlar · kinly" };
@@ -59,6 +60,9 @@ async function AyarlarIcerigi() {
       <Kart>
         <p className="text-sm font-bold text-yazi-2">Hesap</p>
         <p className="mb-4 font-bold break-all">{email}</p>
+        <div className="mb-4">
+          <AdFormu mevcutAd={uyeler.find((u) => u.userId === userId)?.displayName ?? null} />
+        </div>
         <form action={cikisYap}>
           <button
             type="submit"
