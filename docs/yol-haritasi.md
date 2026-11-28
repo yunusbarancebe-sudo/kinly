@@ -46,7 +46,7 @@ Yapılanlar (1. parça):
 - ✅ Eşler arası anlık güncelleme (Supabase Realtime) + uygulama öne gelince yenileme
 - ✅ Kilerden "Listeye ekle" ve "azalanların hepsini ekle" (liste + ana sayfa)
 - ✅ "Alışverişi bitir": işaretli, kilerde kayıtlı ürünler stoka eklenir, liste temizlenir
-- ⬜ Telefonda iki kişiyle test
+- ✅ Telefonda iki kişiyle test edildi
 
 Kalanlar:
 - Fiş okuma (fotoğraftan kalemler ve fiyatlar)
