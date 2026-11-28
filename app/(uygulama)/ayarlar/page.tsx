@@ -6,6 +6,7 @@ import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { DavetKodu } from "./davet-kodu";
 import { AdFormu } from "./ad-formu";
 import { SiriKisayolu } from "./siri-kisayolu";
+import { BildirimAyari } from "./bildirim-ayari";
 import { createClient } from "@/lib/supabase/server";
 import { cikisYap } from "./actions";
 
@@ -60,6 +61,11 @@ async function AyarlarIcerigi() {
             </li>
           ))}
         </ul>
+      </Kart>
+
+      <Kart>
+        <p className="mb-2 font-extrabold">🔔 Bildirimler</p>
+        <BildirimAyari />
       </Kart>
 
       <Kart>

@@ -62,6 +62,11 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Tarifler: `lib/tarifler.ts` (statik ~25 ev tarifi, anahtar kelime eşleşmesi), `kiler/tarifler/`.
 - Fotoğraf: Storage bucket `urun-gorselleri` (herkese açık okuma, aile klasörüne yazma `family_id/…`), `components/foto-yukle.tsx` (640 px JPEG'e küçültür).
 
+### Bildirimler
+- `push_subscriptions` (cihaz başına), `app_secrets` (kimse okuyamaz; `cron` anahtarı). `push_due_notifications(secret)` aile başına günlük özet metni üretir; `/api/cron/bildirim` (Vercel Cron, `vercel.json`, 06:00 UTC = 09:00 TR) `web-push` ile gönderir, 404/410'da aboneliği siler.
+- Ortam değişkenleri (yerelde `.env.local`, Vercel'de de olmalı): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. `NEXT_PUBLIC_` olanlar derleme anında gömülür → Vercel'e ekledikten sonra yeniden yayın gerekir.
+- iPhone'da push sadece ana ekrana eklenmiş uygulamada (iOS 16.4+) çalışır.
+
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
 - `app/aile/` – aile kur / davet koduyla katıl

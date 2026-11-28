@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/env";
 
 // Giriş yapmadan açılabilen sayfalar.
-const PUBLIC_PATHS = ["/giris", "/cevrimdisi", "/api/kisayol"];
+const PUBLIC_PATHS = ["/giris", "/cevrimdisi", "/api/kisayol", "/api/cron"];
 
 // Her sayfa isteğinden önce çalışır:
 // 1) Supabase oturumunu yeniler (süresi dolmak üzereyse yeni çerez yazar).

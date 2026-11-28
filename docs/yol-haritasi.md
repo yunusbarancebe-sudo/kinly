@@ -79,7 +79,7 @@ Yapılanlar (1. parça):
 - 🧪 Elimdekilerle tarif önerisi (Faz 2'de)
 - 🧪 İsraf raporu (Analiz'de)
 - 🧪 Siri / Kısayollar (Faz 3'te)
-- ⬜ Web Push bildirimleri (SKT, düşük stok, ödeme günü) — VAPID anahtarı + Vercel'e gizli anahtar eklenmesi gerekiyor
+- 🧪 Web Push bildirimleri: her sabah 09:00 özet (SKT bugün/yarın, ödeme günü, azalan). Vercel Cron → `/api/cron/bildirim`; Ayarlar'dan cihaz bazında aç/kapat
 - ⬜ Google Sheets gece yedekleri — Google hesabı kurulumu gerekiyor
 
-🧪 = kod hazır, canlı test bekliyor. Bu turun SQL dosyaları (sırayla): `20261129030000_sabit_giderler.sql`, `20261129040000_hedefler_kartlar_garanti.sql`, `20261129050000_fiyat_istek_siri_foto.sql`.
+🧪 = kod hazır, canlı test bekliyor. Bu turun SQL dosyaları (sırayla): `20261129030000_sabit_giderler.sql`, `20261129040000_hedefler_kartlar_garanti.sql`, `20261129050000_fiyat_istek_siri_foto.sql`, `20261129060000_bildirimler.sql` (sonuncusundaki `BURAYA_CRON_SECRET` gerçek değerle değiştirilir; birleşik ve doldurulmuş hali yerelde `supabase/CALISTIR-toplu-tur.sql`, git'e girmez).

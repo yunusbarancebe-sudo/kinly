@@ -48,6 +48,26 @@ export async function kisayolAnahtariOlustur(): Promise<{ anahtar?: string; hata
   return { anahtar: String(data) };
 }
 
+// Bu cihazın bildirim aboneliğini kaydeder / siler.
+export async function bildirimAboneOl(abone: { endpoint: string; p256dh: string; auth: string }): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) redirect("/giris");
+  if (!/^https:\/\//.test(abone.endpoint)) return "Geçersiz abonelik.";
+  await supabase.from("push_subscriptions").delete().eq("endpoint", abone.endpoint);
+  const { error } = await supabase.from("push_subscriptions").insert({
+    endpoint: abone.endpoint.slice(0, 1000),
+    p256dh: abone.p256dh.slice(0, 200),
+    auth: abone.auth.slice(0, 100),
+  });
+  return error ? "Bildirim kaydı yapılamadı." : null;
+}
+
+export async function bildirimAboneliginiSil(endpoint: string) {
+  const supabase = await createClient();
+  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+}
+
 export async function cikisYap() {
   const supabase = await createClient();
   await supabase.auth.signOut();

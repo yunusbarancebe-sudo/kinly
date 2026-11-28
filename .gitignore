@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# gizli değer içeren, elle çalıştırılacak birleşik SQL
+/supabase/CALISTIR-*.sql
+
 # barkod okuyucu wasm (npm install sırasında kopyalanır)
 /public/zxing/
 
