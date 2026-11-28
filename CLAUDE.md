@@ -23,7 +23,8 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - **PWA:** `app/manifest.ts`, `public/sw.js` (service worker, `app/sw-register.tsx` ile yalnızca production'da kaydedilir), ikonlar.
 - **Veritabanı ve giriş:** Supabase (bölge **Frankfurt / eu-central-1**), satır bazlı güvenlik (**RLS**) ile aile ayrımı. Her tabloda `family_id` olacak; RLS politikaları kullanıcının üyesi olduğu aileyle sınırlayacak.
 - **Google Sheets:** barkod kataloğu ve gece yedekleri (sonraki fazlarda).
-- **Kod:** GitHub'da gizli `kinly` deposu. **Yayın:** Vercel (main dalına her push otomatik yayınlanır).
+- **Kod:** GitHub'da gizli depo `yunusbarancebe-sudo/kinly`. **Yayın:** Vercel, kalıcı adres **https://kinly-sepia.vercel.app** (main dalına her push otomatik yayınlanır). Deployment Protection "Standard": kalıcı adres herkese açık, deneme adresleri Vercel girişi ister.
+- Git commit kimliği bu depoya özel: `yunusbarancebe-sudo <yunusbarancebe-sudo@users.noreply.github.com>` (iş e-postası kullanılmıyor). Push için Claude'un kendi kabuğu GitHub girişi açamaz; push kullanıcının Terminal panelinde yapılır.
 - Ortam değişkenleri: `.env.example` şablon; gerçek değerler `.env.local` dosyasında (git'e girmez) ve Vercel → Settings → Environment Variables'da.
 
 ### Dosya düzeni

@@ -2,7 +2,7 @@
 
 Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 
-## Faz 0 – Kurulum 🔄
+## Faz 0 – Kurulum ✅
 - ✅ Node.js ve Git kurulumu
 - ✅ Next.js (App Router) + TypeScript + Tailwind projesi
 - ✅ Logodan ikonlar (favicon, apple-touch-icon, Android 192/512/maskable) ve manifest
@@ -10,9 +10,9 @@ Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 - ✅ Açılış ekranı (logo, "kinly", slogan, marka renkleri)
 - ✅ CLAUDE.md, yol haritası, .env.example
 - ✅ Git ve ilk commit
-- ⬜ GitHub'da gizli `kinly` deposu ve ilk push
-- ⬜ Vercel'e bağlama, yayın adresi
-- ⬜ iPhone ve Android'de ana ekrana ekleyip test
+- ✅ GitHub'da gizli `kinly` deposu ve ilk push (github.com/yunusbarancebe-sudo/kinly)
+- ✅ Vercel'e bağlama, yayın adresi: https://kinly-sepia.vercel.app (Deployment Protection: Standard)
+- ⬜ iPhone ve Android'de ana ekrana ekleyip test (kullanıcı yapacak)
 
 ## Faz 1 – Supabase, giriş ve aile ⬜
 - Supabase projesi (Frankfurt), ortam değişkenleri (yerel + Vercel)
