@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# barkod okuyucu wasm (npm install sırasında kopyalanır)
+/public/zxing/
+
 # claude code kişisel ayarlar
 .claude/settings.local.json
 

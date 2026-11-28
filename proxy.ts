@@ -56,6 +56,6 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, to: st
 export const config = {
   matcher: [
     // Statik dosyalar, ikonlar, manifest ve service worker hariç her şey.
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|sw.js|icons/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|sw.js|icons/|zxing/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico)$).*)",
   ],
 };

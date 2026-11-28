@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { KinlyLogo } from "@/app/kinly-logo";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
+import { getKilerOzeti } from "@/lib/kiler";
+import { miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
 
 export default function AnaSayfa() {
   return (
@@ -18,6 +20,10 @@ export default function AnaSayfa() {
 
       <Suspense fallback={<div className="h-24 animate-pulse rounded-3xl bg-kart" />}>
         <Selam />
+      </Suspense>
+
+      <Suspense fallback={<div className="mt-4 h-32 animate-pulse rounded-3xl bg-kart" />}>
+        <KilerKarti />
       </Suspense>
 
       <div className="mt-4 grid grid-cols-3 gap-3">
@@ -52,9 +58,84 @@ async function Selam() {
         </p>
       ) : (
         <p className="mt-2 font-semibold text-yazi-2">
-          Ailende {uyeler.length} kişi var. Kiler ve bütçe özetleri yakında burada.
+          Ailende {uyeler.length} kişi var.
         </p>
       )}
+    </div>
+  );
+}
+
+async function KilerKarti() {
+  const { bugun, sktYaklasan, azalan, toplamUrun } = await getKilerOzeti();
+
+  if (toplamUrun === 0) {
+    return (
+      <Link href="/kiler/yeni?tara=1" className="mt-4 block rounded-3xl bg-kart p-5">
+        <p className="font-extrabold">🫙 Kilerini doldur</p>
+        <p className="mt-1 text-sm font-semibold text-yazi-2">
+          İlk ürünü barkod okutarak ekle; SKT ve azalan ürünler burada görünür.
+        </p>
+      </Link>
+    );
+  }
+
+  if (sktYaklasan.length === 0 && azalan.length === 0) {
+    return (
+      <Link href="/kiler" className="mt-4 block rounded-3xl bg-kart p-5">
+        <p className="font-extrabold">🫙 Kiler yolunda</p>
+        <p className="mt-1 text-sm font-semibold text-yazi-2">
+          {toplamUrun} ürün takipte. SKT&apos;si yaklaşan ya da azalan ürün yok.
+        </p>
+      </Link>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex flex-col gap-3">
+      {sktYaklasan.length > 0 && (
+        <OzetListesi
+          baslik={`⏰ SKT yaklaşan (${sktYaklasan.length})`}
+          satirlar={sktYaklasan.slice(0, 4).map((u) => ({
+            id: u.id,
+            ad: u.name,
+            sag: sktDurumu(u.nextExpiry, bugun).metin,
+          }))}
+        />
+      )}
+      {azalan.length > 0 && (
+        <OzetListesi
+          baslik={`📉 Azalan (${azalan.length})`}
+          satirlar={azalan.slice(0, 4).map((u) => ({
+            id: u.id,
+            ad: u.name,
+            sag: miktarMetni(u.quantity, u.unit),
+          }))}
+        />
+      )}
+    </div>
+  );
+}
+
+function OzetListesi({
+  baslik,
+  satirlar,
+}: {
+  baslik: string;
+  satirlar: { id: string; ad: string; sag: string }[];
+}) {
+  return (
+    <div className="rounded-3xl bg-kart p-5">
+      <p className="mb-2 font-extrabold">{baslik}</p>
+      <ul className="flex flex-col">
+        {satirlar.map((s) => (
+          <li key={s.id}>
+            <Link href={`/kiler/${s.id}`} className="flex items-center justify-between gap-3 py-1.5">
+              <span className="truncate font-semibold">{s.ad}</span>
+              <span className="shrink-0 text-sm font-bold text-vurgu">{s.sag}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

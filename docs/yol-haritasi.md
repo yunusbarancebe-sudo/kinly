@@ -25,7 +25,15 @@ Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 - ⬜ Eşin davet koduyla katılma testi
 - ⬜ (Sonra) Özel SMTP ile şifre sıfırlama
 
-## Faz 2 – Kiler ⬜
+## Faz 2 – Kiler 🔄
+Yapılanlar (1. parça):
+- ✅ Tablolar: `pantry_products`, `pantry_batches` (her paket kendi SKT'si), `pantry_movements` (israf raporu için); `pantry_overview` görünümü; RLS + izinler (`supabase/migrations/20261129000000_kiler.sql`)
+- ✅ Kiler listesi: arama, Kiler / İlaç dolabı sekmeleri, SKT yaklaşan / azalan / biten filtreleri
+- ✅ Kamerayla barkod okuma (Android: yerleşik, iPhone: ZXing WASM) + Open Food Facts'ten ad/marka/görsel
+- ✅ Ürün sayfası: +/−, "bozuldu/attım", SKT ile stok ekleme (önce SKT'si yakın olan düşer), paket listesi, düzenle/sil
+- ✅ Ana sayfada SKT yaklaşan ve azalan özeti
+
+Kalanlar:
 - Ürün ve stok tabloları, manuel ekleme/çıkarma
 - Kamerayla barkod okuma
 - Ürün görseli

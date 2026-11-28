@@ -54,8 +54,11 @@ const SEKMELER: { href: string; ad: string; ikon: ReactNode }[] = [
 ];
 
 export function AltMenu() {
-  const yol = usePathname();
+  return <AltMenuGovde yol={usePathname()} />;
+}
 
+// Adres henüz bilinmezken (Suspense yedeği) aktif sekmesiz çizilir.
+export function AltMenuGovde({ yol }: { yol: string }) {
   return (
     <nav
       aria-label="Ana menü"

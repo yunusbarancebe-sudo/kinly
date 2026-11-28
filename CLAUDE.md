@@ -38,6 +38,12 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Cache Components açık: oturum okuyan her bileşen `<Suspense>` içinde olmalı (yoksa derleme hatası). Supabase oturum kontrolü `Date.now()` kullandığı için `getOturum` başında `await connection()` var; yeni veri okuma fonksiyonları da `getOturum`/`getAileliOturum` üzerinden gitmeli.
 - Canlı hata ayıklama: Vercel → kinly → **Logs** sayfası sunucu hatalarını gösterir (kullanıcının gördüğü "hata kodu" = log'daki `digest`).
 
+### Kiler (Faz 2)
+- Tablolar: `pantry_products` (aile kataloğu; `family_id` varsayılanı `my_family_id()`), `pantry_batches` (stok partileri, her biri kendi `expires_on`), `pantry_movements` (purchase/consume/waste/adjust; israf raporu buradan). Liste için `pantry_overview` görünümü (toplam miktar + en yakın SKT, `security_invoker`).
+- Stok değişikliği sadece fonksiyonlarla: `pantry_add_stock`, `pantry_remove_stock` (önce SKT'si en yakın parti), `pantry_remove_batch`.
+- Kod: `lib/kiler.ts` (okuma), `lib/kiler-sabitler.ts` (kategoriler, birimler, SKT hesapları, Türkiye saati), `app/(uygulama)/kiler/` (liste, `yeni`, `[id]`, `actions.ts`).
+- Barkod: `components/barkod-okuyucu.tsx`. Yerleşik `BarcodeDetector` yoksa `barcode-detector/ponyfill` (ZXing WASM). WASM dosyası `postinstall` ile `public/zxing/`'e kopyalanır (git'e girmez). Ürün bilgisi Open Food Facts API'den (anahtar gerekmez); sadece `images.openfoodfacts.org` görsellerine izin var.
+
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
 - `app/aile/` – aile kur / davet koduyla katıl
