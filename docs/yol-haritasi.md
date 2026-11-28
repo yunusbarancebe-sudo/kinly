@@ -32,14 +32,12 @@ Yapılanlar (1. parça):
 - ✅ Kamerayla barkod okuma (Android: yerleşik, iPhone: ZXing WASM) + Open Food Facts'ten ad/marka/görsel
 - ✅ Ürün sayfası: +/−, "bozuldu/attım", SKT ile stok ekleme (önce SKT'si yakın olan düşer), paket listesi, düzenle/sil
 - ✅ Ana sayfada SKT yaklaşan ve azalan özeti
+- ✅ Telefonda barkod okutup ürün ekleme test edildi
 
 Kalanlar:
-- Ürün ve stok tabloları, manuel ekleme/çıkarma
-- Kamerayla barkod okuma
-- Ürün görseli
-- SKT takibi, düşük stok uyarısı
-- İlaç dolabı
-- Google Sheets barkod kataloğu entegrasyonu
+- ⬜ Ürün görselini telefondan fotoğraf çekerek ekleme (Supabase Storage)
+- ⬜ Google Sheets barkod kataloğu (Open Food Facts'te olmayan Türk ürünleri için)
+- (SKT ve düşük stok **bildirimleri** Faz 5'te; elimdekilerle tarif önerisi Faz 5'te)
 
 ## Faz 3 – Alışveriş ⬜
 - Ortak alışveriş listesi (gerçek zamanlı)
