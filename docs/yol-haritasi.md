@@ -17,7 +17,8 @@ Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 ## Faz 1 – Supabase, giriş ve aile 🔄
 - ✅ Supabase projesi (Frankfurt), yerel ortam değişkenleri
 - ⬜ Vercel ortam değişkenleri
-- ✅ Giriş / kayıt: e-postaya 6 haneli kod (kod yazıldı) · ⬜ e-posta şablonlarına `{{ .Token }}` eklenmesi
+- ✅ Giriş / kayıt: e-posta + şifre (kod yazıldı) · ⬜ Supabase'de "Confirm email" kapatılması
+- ⬜ (Sonra) Özel SMTP ile şifre sıfırlama
 - ✅ Aile oluşturma, davet kodu, davet koduyla katılma (kod yazıldı)
 - ✅ Tablolar ve RLS SQL'i hazır (`supabase/migrations/20261128000000_aile.sql`) · ⬜ Supabase'de çalıştırılması
 - ✅ Alt menü: Ana Sayfa · Kiler · Alışveriş · Cüzdan · Ayarlar
