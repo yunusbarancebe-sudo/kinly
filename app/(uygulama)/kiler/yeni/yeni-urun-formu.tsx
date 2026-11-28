@@ -5,12 +5,13 @@ import { useActionState, useState, useTransition } from "react";
 import { BarkodOkuyucu } from "@/components/barkod-okuyucu";
 import { AnaButon, Etiket, Girdi, HataMesaji, Kart } from "@/components/ui";
 import { UrunGorseli } from "@/components/urun-gorseli";
+import { FotoYukle } from "@/components/foto-yukle";
 import { barkodAra, urunEkle, type FormDurumu } from "../actions";
 import { UrunAlanlari, type UrunVarsayilan } from "../urun-alanlari";
 
 const BOS: FormDurumu = {};
 
-export function YeniUrunFormu() {
+export function YeniUrunFormu({ familyId }: { familyId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const [taraniyor, setTaraniyor] = useState(params.get("tara") === "1");
@@ -75,6 +76,7 @@ export function YeniUrunFormu() {
               <input type="hidden" name="gorsel" value={onDolu.gorsel} />
             </div>
           )}
+          {!onDolu.gorsel && <FotoYukle familyId={familyId} />}
 
           <UrunAlanlari v={onDolu} />
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { YeniUrunFormu } from "./yeni-urun-formu";
+import { getAileliOturum } from "@/lib/aile";
 
 export const metadata: Metadata = { title: "Ürün ekle · kinly" };
 
@@ -15,8 +16,13 @@ export default function YeniUrunSayfasi() {
         <h1 className="text-2xl font-extrabold">Ürün ekle</h1>
       </header>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-kart" />}>
-        <YeniUrunFormu />
+        <Icerik />
       </Suspense>
     </>
   );
+}
+
+async function Icerik() {
+  const { aile } = await getAileliOturum();
+  return <YeniUrunFormu familyId={aile.id} />;
 }

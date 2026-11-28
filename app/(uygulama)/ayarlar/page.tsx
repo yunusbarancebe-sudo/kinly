@@ -5,6 +5,8 @@ import { SayfaBasligi } from "@/components/sayfa-basligi";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { DavetKodu } from "./davet-kodu";
 import { AdFormu } from "./ad-formu";
+import { SiriKisayolu } from "./siri-kisayolu";
+import { createClient } from "@/lib/supabase/server";
 import { cikisYap } from "./actions";
 
 export const metadata: Metadata = { title: "Ayarlar · kinly" };
@@ -23,6 +25,9 @@ export default function AyarlarSayfasi() {
 async function AyarlarIcerigi() {
   const { aile, role, userId, email } = await getAileliOturum();
   const uyeler = await getAileUyeleri();
+  const supabase = await createClient();
+  const { count } = await supabase.from("api_tokens").select("id", { count: "exact", head: true });
+  const anahtarVar = (count ?? 0) > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,6 +60,11 @@ async function AyarlarIcerigi() {
             </li>
           ))}
         </ul>
+      </Kart>
+
+      <Kart>
+        <p className="mb-2 font-extrabold">🎙️ Siri ile listeye ekle</p>
+        <SiriKisayolu varMi={anahtarVar} />
       </Kart>
 
       <Kart>

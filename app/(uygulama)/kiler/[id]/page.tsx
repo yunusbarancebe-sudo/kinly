@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getKilerUrunu } from "@/lib/kiler";
-import { bugunTR, kategori, miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
+import { getFiyatGecmisi, getKilerUrunu } from "@/lib/kiler";
+import { bugunTR, kategori, miktarMetni, sktDurumu, tarihKisa } from "@/lib/kiler-sabitler";
+import { tl } from "@/lib/cuzdan-sabitler";
+import { getAileliOturum } from "@/lib/aile";
 import { UrunGorseli } from "@/components/urun-gorseli";
 import { Kart } from "@/components/ui";
 import {
@@ -31,6 +33,48 @@ export default function UrunSayfasi({ params, searchParams }: PageProps<"/kiler/
   );
 }
 
+async function FiyatGecmisi({ urunId, birim }: { urunId: string; birim: string }) {
+  const kayitlar = await getFiyatGecmisi(urunId);
+  if (kayitlar.length === 0) return null;
+  const fiyatlar = kayitlar.map((k) => k.price);
+  const enDusuk = Math.min(...fiyatlar);
+  const ortalama = fiyatlar.reduce((a, b) => a + b, 0) / fiyatlar.length;
+  const enDusukKayit = kayitlar.find((k) => k.price === enDusuk)!;
+  return (
+    <Kart>
+      <p className="mb-3 font-extrabold">💸 Fiyat geçmişi <span className="text-sm font-semibold text-yazi-2">({birim} başı)</span></p>
+      <div className="mb-3 grid grid-cols-3 gap-2 text-center text-sm">
+        <div>
+          <p className="font-bold text-yazi-2">Son</p>
+          <p className="font-extrabold">{tl(kayitlar[0].price)}</p>
+        </div>
+        <div>
+          <p className="font-bold text-yazi-2">En düşük</p>
+          <p className="font-extrabold text-vurgu">{tl(enDusuk)}</p>
+        </div>
+        <div>
+          <p className="font-bold text-yazi-2">Ortalama</p>
+          <p className="font-extrabold">{tl(ortalama)}</p>
+        </div>
+      </div>
+      {enDusukKayit.store && (
+        <p className="mb-2 text-xs font-semibold text-yazi-2">En ucuz: {enDusukKayit.store} ({tarihKisa(enDusukKayit.recordedOn)})</p>
+      )}
+      <ul className="flex flex-col">
+        {kayitlar.slice(0, 6).map((k) => (
+          <li key={k.id} className="flex justify-between border-t border-zemin py-1.5 text-sm">
+            <span className="text-yazi-2">
+              {tarihKisa(k.recordedOn)}
+              {k.store ? ` · ${k.store}` : ""}
+            </span>
+            <span className="font-bold">{tl(k.price)}</span>
+          </li>
+        ))}
+      </ul>
+    </Kart>
+  );
+}
+
 async function UrunIcerigi({
   params,
   searchParams,
@@ -42,6 +86,7 @@ async function UrunIcerigi({
   const { mevcut } = await searchParams;
   const veri = await getKilerUrunu(id);
   if (!veri) notFound();
+  const { aile } = await getAileliOturum();
   const { urun, partiler } = veri;
   const bugun = bugunTR();
   const azalan = urun.minQuantity > 0 && urun.quantity <= urun.minQuantity;
@@ -113,6 +158,10 @@ async function UrunIcerigi({
         </Kart>
       )}
 
+      <Suspense fallback={null}>
+        <FiyatGecmisi urunId={urun.id} birim={urun.unit} />
+      </Suspense>
+
       {urun.note && (
         <Kart>
           <p className="text-sm font-bold text-yazi-2">Not</p>
@@ -120,7 +169,7 @@ async function UrunIcerigi({
         </Kart>
       )}
 
-      <DuzenleFormu urun={urun} />
+      <DuzenleFormu urun={urun} familyId={aile.id} />
     </div>
   );
 }

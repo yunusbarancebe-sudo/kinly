@@ -34,10 +34,13 @@ Yapılanlar (1. parça):
 - ✅ Ana sayfada SKT yaklaşan ve azalan özeti
 - ✅ Telefonda barkod okutup ürün ekleme test edildi
 
+2. parça (toplu tur, kod yazıldı · SQL çalıştırılıp test edilecek):
+- 🧪 Ürün fotoğrafı çekme/yükleme (Supabase Storage `urun-gorselleri`)
+- 🧪 Stok eklerken birim fiyat + mağaza → fiyat geçmişi (son / en düşük / ortalama)
+- 🧪 "Ne pişirsem?": kilerdekilerle tarif önerisi, SKT'si yaklaşanlar önde, eksikleri listeye ekle
+
 Kalanlar:
-- ⬜ Ürün görselini telefondan fotoğraf çekerek ekleme (Supabase Storage)
-- ⬜ Google Sheets barkod kataloğu (Open Food Facts'te olmayan Türk ürünleri için)
-- (SKT ve düşük stok **bildirimleri** Faz 5'te; elimdekilerle tarif önerisi Faz 5'te)
+- ⬜ Google Sheets barkod kataloğu (Google hesabı kurulumu gerekiyor)
 
 ## Faz 3 – Alışveriş 🔄
 Yapılanlar (1. parça):
@@ -48,10 +51,12 @@ Yapılanlar (1. parça):
 - ✅ "Alışverişi bitir": işaretli, kilerde kayıtlı ürünler stoka eklenir, liste temizlenir
 - ✅ Telefonda iki kişiyle test edildi
 
+2. parça (toplu tur, kod yazıldı · SQL çalıştırılıp test edilecek):
+- 🧪 Linkten istek listesi (başlık/görsel/fiyat otomatik okunur)
+- 🧪 Siri / Kısayollar: Ayarlar'dan kişisel anahtar + `/api/kisayol` ("Hey Siri, listeye ekle")
+
 Kalanlar:
-- Fiş okuma (fotoğraftan kalemler ve fiyatlar)
-- Fiyat geçmişi
-- Linkten wish list
+- ⬜ Fiş okuma (yapay zekâ / OCR anahtarı gerekiyor)
 
 ## Faz 4 – Cüzdan 🔄
 Yapılanlar (1. parça):
@@ -63,16 +68,18 @@ Yapılanlar (1. parça):
 - ✅ Ana sayfada bu ayın özeti
 - ✅ Telefonda test edildi
 
-Kalanlar:
-- ⬜ Sabit giderler ve abonelikler (her ay hatırlatma + tek dokunuşla "ödendi")
-- ⬜ Taksit ve kredi kartı takibi
-- ⬜ Birikim hedefleri
-- ⬜ Garanti takibi
-- ⬜ Aylar arası karşılaştırma grafikleri
+2. parça (toplu tur, kod yazıldı · SQL çalıştırılıp test edilecek):
+- 🧪 Sabit ödemeler, abonelikler, düzenli gelir (maaş): vade, gecikme, tek dokunuşla "Ödendi/Alındı" → Cüzdan'a işlenir; ana sayfada yaklaşan ödemeler
+- 🧪 Birikim hedefleri: para ekle/çek, ilerleme, tarihe yetişmek için aylık gereken
+- 🧪 Kredi kartları (numara yok; kesim/son ödeme günü, limit) + taksitler (bu ay / gelecek ay / kalan borç)
+- 🧪 Garanti takibi (bitiş tarihi, kalan süre)
+- 🧪 Analiz: son 6 ay gelir-gider grafiği, kategori karşılaştırması, günlük ortalama, israf raporu (son 30 gün)
 
-## Faz 5 – Akıllı özellikler ve bildirimler ⬜
-- Web Push bildirimleri (SKT, düşük stok, bütçe aşımı)
-- Elimdekilerle tarif önerisi
-- İsraf raporu (SKT'si geçen ürünlerin maliyeti)
-- Siri / Kısayollar ile listeye sesli ekleme
-- Google Sheets gece yedekleri
+## Faz 5 – Akıllı özellikler ve bildirimler 🔄
+- 🧪 Elimdekilerle tarif önerisi (Faz 2'de)
+- 🧪 İsraf raporu (Analiz'de)
+- 🧪 Siri / Kısayollar (Faz 3'te)
+- ⬜ Web Push bildirimleri (SKT, düşük stok, ödeme günü) — VAPID anahtarı + Vercel'e gizli anahtar eklenmesi gerekiyor
+- ⬜ Google Sheets gece yedekleri — Google hesabı kurulumu gerekiyor
+
+🧪 = kod hazır, canlı test bekliyor. Bu turun SQL dosyaları (sırayla): `20261129030000_sabit_giderler.sql`, `20261129040000_hedefler_kartlar_garanti.sql`, `20261129050000_fiyat_istek_siri_foto.sql`.

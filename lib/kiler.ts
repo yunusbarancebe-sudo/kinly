@@ -104,6 +104,27 @@ export async function getKilerUrunu(
   };
 }
 
+export type FiyatKaydi = { id: string; price: number; store: string | null; recordedOn: string };
+
+export async function getFiyatGecmisi(urunId: string): Promise<FiyatKaydi[]> {
+  await getAileliOturum();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("price_records")
+    .select("id, price, store, recorded_on")
+    .eq("product_id", urunId)
+    .order("recorded_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw new Error(`Fiyatlar okunamadı: ${error.message}`);
+  return (data ?? []).map((r) => ({
+    id: r.id as string,
+    price: Number(r.price),
+    store: (r.store as string | null) ?? null,
+    recordedOn: r.recorded_on as string,
+  }));
+}
+
 export type KilerOzeti = {
   bugun: string;
   sktYaklasan: KilerUrunu[];

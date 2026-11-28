@@ -5,6 +5,7 @@ import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { getKilerOzeti } from "@/lib/kiler";
 import { getListeSayisi } from "@/lib/alisveris";
 import { getAyOzeti } from "@/lib/cuzdan";
+import { getYaklasanOdemeler } from "@/lib/sabit";
 import { ayAdi, tl } from "@/lib/cuzdan-sabitler";
 import { bugunTR } from "@/lib/kiler-sabitler";
 import { IlerlemeCubugu } from "@/components/ilerleme-cubugu";
@@ -30,6 +31,10 @@ export default function AnaSayfa() {
 
       <Suspense fallback={<div className="mt-4 h-28 animate-pulse rounded-3xl bg-kart" />}>
         <CuzdanKarti />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <OdemeKarti />
       </Suspense>
 
       <Suspense fallback={<div className="mt-4 h-24 animate-pulse rounded-3xl bg-kart" />}>
@@ -160,6 +165,29 @@ async function CuzdanKarti() {
           <p className="mt-1 text-sm font-semibold text-yazi-2">Maaşını ve harcamalarını eklemeye başla.</p>
         )
       )}
+    </Link>
+  );
+}
+
+async function OdemeKarti() {
+  const odemeler = await getYaklasanOdemeler();
+  if (odemeler.length === 0) return null;
+  return (
+    <Link href="/cuzdan/sabit" className="mt-4 block rounded-3xl bg-kart p-5">
+      <p className="mb-2 font-extrabold">📅 Yaklaşan ödemeler ({odemeler.length})</p>
+      <ul className="flex flex-col">
+        {odemeler.slice(0, 4).map((o) => (
+          <li key={o.id} className="flex items-center justify-between gap-3 py-1.5">
+            <span className="truncate font-semibold">{o.name}</span>
+            <span className="shrink-0 text-sm font-bold">
+              {tl(o.amount, true)}{" "}
+              <span className="text-vurgu">
+                · {o.kalanGun < 0 ? `${-o.kalanGun} gün gecikti` : o.kalanGun === 0 ? "bugün" : `${o.kalanGun} gün`}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </Link>
   );
 }

@@ -53,6 +53,15 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Tablolar: `transactions` (kind income/expense, amount TL, category, occurred_on, payment_method, note), `budgets` (family_id + category birincil anahtar; `toplam` = genel aylık limit).
 - Kod: `lib/cuzdan.ts` (`getAyOzeti`, `getButceler`, `getIslem`), `lib/cuzdan-sabitler.ts` (kategoriler, `tl()` biçimleme, `tutarCoz()` "1.250,50" ayrıştırma, ay yardımcıları), `app/(uygulama)/cuzdan/` (aylık sayfa `?ay=YYYY-AA`, `yeni`, `[id]`, `butce`, `actions.ts`).
 
+### Toplu tur (Faz 4-5 ek özellikler)
+- Sabit ödemeler: `recurring_items` + `transactions.recurring_id` (bu ay ödendi mi = o ay recurring_id'li işlem var mı). Kod: `lib/sabit.ts`, `app/(uygulama)/cuzdan/sabit/`.
+- Hedefler / kartlar / taksitler / garantiler: `savings_goals` + `savings_contributions`, `credit_cards` (kart numarası SAKLANMAZ), `installments` (aylık = toplam/sayı, `first_month`), `warranties`. Kod: `lib/finans.ts`, `app/(uygulama)/cuzdan/{hedefler,kartlar,garantiler}/`, işlemler `cuzdan/finans-actions.ts`. Ortak form kabı: `components/eylem-formu.tsx`.
+- Analiz + israf: `lib/analiz.ts`, `cuzdan/analiz/` (israf = `pantry_movements` reason waste × son `price_records` fiyatı).
+- Fiyat geçmişi: `price_records`; stok eklerken isteğe bağlı fiyat/mağaza. İstek listesi: `wishlist_items`, link önizleme `lib/link-onizleme.ts` (SSRF korumalı: özel IP yok, yönlendirmeler elle denetlenir).
+- Siri: `api_tokens` (sadece SHA-256 özeti), `create_shortcut_token()`, anonim çağrılabilen `shopping_add_by_token()`; uç nokta `app/api/kisayol/route.ts` (proxy'de herkese açık yol).
+- Tarifler: `lib/tarifler.ts` (statik ~25 ev tarifi, anahtar kelime eşleşmesi), `kiler/tarifler/`.
+- Fotoğraf: Storage bucket `urun-gorselleri` (herkese açık okuma, aile klasörüne yazma `family_id/…`), `components/foto-yukle.tsx` (640 px JPEG'e küçültür).
+
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
 - `app/aile/` – aile kur / davet koduyla katıl

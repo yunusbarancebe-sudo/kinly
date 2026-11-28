@@ -10,9 +10,14 @@ export const metadata: Metadata = { title: "Kiler · kinly" };
 export default function KilerSayfasi() {
   return (
     <>
-      <header className="mb-5">
-        <h1 className="text-3xl font-extrabold tracking-tight">Kiler</h1>
-        <p className="mt-1 font-semibold text-yazi-2">Evdeki stok, SKT ve ilaç dolabı</p>
+      <header className="mb-5 flex items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">Kiler</h1>
+          <p className="mt-1 font-semibold text-yazi-2">Evdeki stok, SKT ve ilaç dolabı</p>
+        </div>
+        <Link href="/kiler/tarifler" className="shrink-0 rounded-full bg-kart px-4 py-2 text-sm font-extrabold">
+          👩‍🍳 Ne pişirsem?
+        </Link>
       </header>
 
       <div className="mb-5 grid grid-cols-2 gap-3">

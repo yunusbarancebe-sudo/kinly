@@ -40,6 +40,14 @@ export async function adiDegistir(_o: AdDurumu, formData: FormData): Promise<AdD
   return { tamam: true };
 }
 
+// Siri/Kısayollar için kişisel anahtar üretir (eskisi geçersiz olur). Anahtar sadece bir kez gösterilir.
+export async function kisayolAnahtariOlustur(): Promise<{ anahtar?: string; hata?: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_shortcut_token");
+  if (error) return { hata: error.code === "P0001" ? error.message : "Anahtar oluşturulamadı." };
+  return { anahtar: String(data) };
+}
+
 export async function cikisYap() {
   const supabase = await createClient();
   await supabase.auth.signOut();

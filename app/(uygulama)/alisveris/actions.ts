@@ -65,6 +65,19 @@ export async function listeyeEkle(_o: EkleDurumu, formData: FormData): Promise<E
   return {};
 }
 
+// Tarif sayfasından: eksik malzemeleri toplu ekler (listede alınmamış olarak varsa atlar).
+export async function eksikleriEkle(adlar: string[]): Promise<number> {
+  const { supabase } = await aileliIstemci();
+  const temiz = [...new Set(adlar.map((a) => String(a).trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
+  if (!temiz.length) return 0;
+  const { data: mevcut } = await supabase.from("shopping_items").select("name").eq("checked", false);
+  const var_ = new Set((mevcut ?? []).map((r) => (r.name as string).toLocaleLowerCase("tr")));
+  const yeni = temiz.filter((a) => !var_.has(a.toLocaleLowerCase("tr")));
+  if (yeni.length) await supabase.from("shopping_items").insert(yeni.map((name) => ({ name })));
+  refresh();
+  return yeni.length;
+}
+
 export async function isaretle(id: string, alindi: boolean) {
   const { supabase, uid } = await aileliIstemci();
   await supabase

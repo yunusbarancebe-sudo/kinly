@@ -15,6 +15,7 @@ import {
 } from "../actions";
 import { UrunAlanlari } from "../urun-alanlari";
 import { kilerdenListeyeEkle } from "../../alisveris/actions";
+import { FotoYukle } from "@/components/foto-yukle";
 
 const BOS: FormDurumu = {};
 
@@ -108,6 +109,14 @@ export function StokEkleFormu({ id }: { id: string }) {
           <Etiket htmlFor="ekle-skt">SKT (varsa)</Etiket>
           <Girdi id="ekle-skt" name="skt" type="date" className="px-3" />
         </div>
+        <div>
+          <Etiket htmlFor="ekle-fiyat">Birim fiyat ₺ (isteğe bağlı)</Etiket>
+          <Girdi id="ekle-fiyat" name="fiyat" inputMode="decimal" placeholder="Örn. 42,50" />
+        </div>
+        <div>
+          <Etiket htmlFor="ekle-magaza">Mağaza</Etiket>
+          <Girdi id="ekle-magaza" name="magaza" maxLength={60} placeholder="Örn. BİM" />
+        </div>
       </div>
       <HataMesaji>{durum.hata}</HataMesaji>
       {durum.tamam && !bekliyor && <p className="text-sm font-bold text-yazi-2">Eklendi ✓</p>}
@@ -146,7 +155,7 @@ export function PartiButonlari({ partiId }: { partiId: string }) {
   );
 }
 
-export function DuzenleFormu({ urun }: { urun: KilerUrunu }) {
+export function DuzenleFormu({ urun, familyId }: { urun: KilerUrunu; familyId: string }) {
   const [durum, gonder, bekliyor] = useActionState(urunGuncelle, BOS);
   const [siliniyor, startSil] = useTransition();
 
@@ -158,6 +167,7 @@ export function DuzenleFormu({ urun }: { urun: KilerUrunu }) {
       <Kart className="mt-2">
         <form action={gonder} className="flex flex-col gap-4">
           <input type="hidden" name="id" value={urun.id} />
+          <FotoYukle familyId={familyId} mevcut={urun.imageUrl} />
           <UrunAlanlari
             v={{
               ad: urun.name,

@@ -18,10 +18,22 @@ export default function CuzdanSayfasi({ searchParams }: PageProps<"/cuzdan">) {
           <h1 className="text-3xl font-extrabold tracking-tight">Cüzdan</h1>
           <p className="mt-1 font-semibold text-yazi-2">Gelir, gider ve bütçe</p>
         </div>
-        <Link href="/cuzdan/butce" className="rounded-full bg-kart px-4 py-2 text-sm font-extrabold">
-          🎯 Limitler
-        </Link>
       </header>
+
+      <nav aria-label="Cüzdan bölümleri" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1">
+        {[
+          ["/cuzdan/sabit", "📅 Sabit ödemeler"],
+          ["/cuzdan/butce", "🎚️ Limitler"],
+          ["/cuzdan/hedefler", "🎯 Hedefler"],
+          ["/cuzdan/kartlar", "💳 Kart & taksit"],
+          ["/cuzdan/garantiler", "🧾 Garantiler"],
+          ["/cuzdan/analiz", "📊 Analiz"],
+        ].map(([href, ad]) => (
+          <Link key={href} href={href} className="shrink-0 rounded-full bg-kart px-4 py-2 text-sm font-extrabold">
+            {ad}
+          </Link>
+        ))}
+      </nav>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Link

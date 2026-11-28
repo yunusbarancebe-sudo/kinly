@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BIRIMLER, KATEGORILER } from "@/lib/kiler-sabitler";
+import { SUPABASE_URL } from "@/lib/supabase/env";
 
 // ---------- Yardımcılar ----------
 
@@ -39,7 +40,12 @@ function temizBarkod(ham: string): string {
   return ham.replace(/[^0-9A-Za-z-]/g, "").slice(0, 32);
 }
 
-const IZINLI_GORSEL = /^https:\/\/(images|static)\.openfoodfacts\.org\//;
+// Sadece Open Food Facts görselleri ve ailenin kendi yüklediği fotoğraflar kabul edilir.
+const IZINLI_GORSEL = {
+  test: (url: string) =>
+    /^https:\/\/(images|static)\.openfoodfacts\.org\//.test(url) ||
+    (Boolean(SUPABASE_URL) && url.startsWith(`${SUPABASE_URL}/storage/v1/object/public/urun-gorselleri/`)),
+};
 
 // ---------- Barkod arama ----------
 
@@ -243,6 +249,20 @@ export async function stokEkle(_o: FormDurumu, formData: FormData): Promise<Form
     p_expires_on: skt,
   });
   if (error) return { hata: hataMetni(error, "Stok eklenemedi. Tekrar dene.") };
+
+  // İsteğe bağlı: birim fiyat girildiyse fiyat geçmişine kaydet.
+  const fiyat = sayi(formData, "fiyat");
+  if (fiyat && !Number.isNaN(fiyat) && fiyat > 0 && fiyat <= 10_000_000) {
+    const { data: urun } = await supabase.from("pantry_products").select("name").eq("id", id).maybeSingle();
+    if (urun) {
+      await supabase.from("price_records").insert({
+        product_id: id,
+        product_name: urun.name,
+        price: Math.round(fiyat * 100) / 100,
+        store: metin(formData, "magaza", 60) || null,
+      });
+    }
+  }
   refresh();
   return { tamam: true };
 }
