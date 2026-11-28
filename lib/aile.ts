@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Veri erişim katmanı: oturum ve aile bilgisi tek yerden okunur.
@@ -20,6 +21,9 @@ export type Oturum = {
 // Giriş yapmış kullanıcıyı ve ailesini döner. Giriş yoksa /giris'e yönlendirir.
 // Aynı istek içinde birden çok çağrılsa da veritabanına bir kez gider.
 export const getOturum = cache(async (): Promise<Oturum> => {
+  // Oturum kontrolü saat bilgisine (Date.now) bakar; bu yüzden sayfa önceden
+  // hazırlanırken (prerender) değil, her zaman gerçek istek anında çalışmalı.
+  await connection();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;

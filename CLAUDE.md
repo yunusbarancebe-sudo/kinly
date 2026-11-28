@@ -32,9 +32,11 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Şema değişiklikleri `supabase/migrations/` altında SQL dosyası olarak tutulur; kullanıcı bunları Supabase → **SQL Editor**'e yapıştırıp **Run** ile çalıştırır (CLI yok).
 - **Giriş:** e-posta + şifre (`signUp` / `signInWithPassword`). Supabase'de **"Confirm email" kapalı** (Authentication → Sign In / Providers → Email). Neden: ücretsiz planda özel SMTP olmadan e-posta şablonları düzenlenemiyor, bu yüzden e-posta kodu (OTP) kullanılamadı; sihirli link de iPhone'da PWA'ya geçmiyor. İleride özel SMTP (Resend/Gmail) kurulursa şifre sıfırlama ve e-posta doğrulama eklenebilir.
 - **Aile modeli:** `profiles`, `families` (8 haneli `invite_code`), `family_members` (kullanıcı başına tek aile, rol `owner`/`member`). Yazma işlemleri doğrudan tabloya değil, `security definer` fonksiyonlarla: `create_family`, `join_family`, `regenerate_invite_code`.
+- **İzin kuralı (önemli):** Bu Supabase projesi yeni tablolara `authenticated` rolü için otomatik izin VERMİYOR. Her yeni tabloda açıkça `grant select, insert, update, delete on public.<tablo> to authenticated;` (gerekenler) yazılmalı; yoksa "permission denied for table" hatası çıkar.
 - **RLS kuralı:** her yeni aile tablosunda `family_id uuid not null references families` + politika `family_id = (select public.my_family_id())`.
 - Kod tarafı: `lib/supabase/server.ts` (sunucu istemcisi), `proxy.ts` (oturum yenileme + /giris yönlendirmesi), `lib/aile.ts` (oturum/aile okuma; `getOturum`, `getAileliOturum`, `getAileUyeleri`).
-- Cache Components açık: oturum okuyan her bileşen `<Suspense>` içinde olmalı (yoksa derleme hatası).
+- Cache Components açık: oturum okuyan her bileşen `<Suspense>` içinde olmalı (yoksa derleme hatası). Supabase oturum kontrolü `Date.now()` kullandığı için `getOturum` başında `await connection()` var; yeni veri okuma fonksiyonları da `getOturum`/`getAileliOturum` üzerinden gitmeli.
+- Canlı hata ayıklama: Vercel → kinly → **Logs** sayfası sunucu hatalarını gösterir (kullanıcının gördüğü "hata kodu" = log'daki `digest`).
 
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
