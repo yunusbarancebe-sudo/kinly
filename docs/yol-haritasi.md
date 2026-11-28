@@ -12,17 +12,18 @@ Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 - ✅ Git ve ilk commit
 - ✅ GitHub'da gizli `kinly` deposu ve ilk push (github.com/yunusbarancebe-sudo/kinly)
 - ✅ Vercel'e bağlama, yayın adresi: https://kinly-sepia.vercel.app (Deployment Protection: Standard)
-- ⬜ iPhone ve Android'de ana ekrana ekleyip test (kullanıcı yapacak)
+- ✅ Telefonda ana ekrana ekleyip test
 
-## Faz 1 – Supabase, giriş ve aile 🔄
-- ✅ Supabase projesi (Frankfurt), yerel ortam değişkenleri
-- ⬜ Vercel ortam değişkenleri
-- ✅ Giriş / kayıt: e-posta + şifre (kod yazıldı) · ⬜ Supabase'de "Confirm email" kapatılması
-- ⬜ (Sonra) Özel SMTP ile şifre sıfırlama
-- ✅ Aile oluşturma, davet kodu, davet koduyla katılma (kod yazıldı)
-- ✅ Tablolar ve RLS SQL'i hazır (`supabase/migrations/20261128000000_aile.sql`) · ⬜ Supabase'de çalıştırılması
+## Faz 1 – Supabase, giriş ve aile ✅
+- ✅ Supabase projesi (Frankfurt), yerel ve Vercel ortam değişkenleri
+- ✅ Giriş / kayıt: e-posta + şifre ("Confirm email" kapalı)
+- ✅ Aile oluşturma, davet kodu, davet koduyla katılma
+- ✅ Tablolar, RLS ve tablo izinleri (`supabase/migrations/` altındaki iki SQL, Supabase'de çalıştırıldı)
 - ✅ Alt menü: Ana Sayfa · Kiler · Alışveriş · Cüzdan · Ayarlar
-- ⬜ İki hesapla uçtan uca test (kur → davet → katıl → aileler birbirini görmüyor)
+- ✅ Türkçe hata ekranı
+- ✅ Canlıda hesap oluşturma ve giriş testi
+- ⬜ Eşin davet koduyla katılma testi
+- ⬜ (Sonra) Özel SMTP ile şifre sıfırlama
 
 ## Faz 2 – Kiler ⬜
 - Ürün ve stok tabloları, manuel ekleme/çıkarma
