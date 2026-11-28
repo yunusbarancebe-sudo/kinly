@@ -53,14 +53,22 @@ Kalanlar:
 - Fiyat geçmişi
 - Linkten wish list
 
-## Faz 4 – Cüzdan ⬜
-- Gelir (maaş) ve harcama kayıtları
-- Kategori kırılımı ve analiz grafikleri
-- Sabit giderler ve abonelikler
-- Bütçe limiti ve uyarılar
-- Taksit ve kredi kartı takibi
-- Birikim hedefleri
-- Garanti takibi
+## Faz 4 – Cüzdan 🔄
+Yapılanlar (1. parça):
+- ✅ `transactions` ve `budgets` tabloları + RLS (`supabase/migrations/20261129020000_cuzdan.sql`)
+- ✅ Gelir / harcama ekle, düzenle, sil (kategori, tarih, ödeme şekli, açıklama; "1.250,50" yazımı)
+- ✅ Aylık görünüm: ay değiştirici, gelir / gider / kalan, günlere göre işlemler, kimin girdiği
+- ✅ Kategori kırılımı (yüzde + çubuk)
+- ✅ Aylık toplam ve kategori limitleri; %80 ve aşım uyarıları
+- ✅ Ana sayfada bu ayın özeti
+- ⬜ Telefonda test
+
+Kalanlar:
+- ⬜ Sabit giderler ve abonelikler (her ay hatırlatma + tek dokunuşla "ödendi")
+- ⬜ Taksit ve kredi kartı takibi
+- ⬜ Birikim hedefleri
+- ⬜ Garanti takibi
+- ⬜ Aylar arası karşılaştırma grafikleri
 
 ## Faz 5 – Akıllı özellikler ve bildirimler ⬜
 - Web Push bildirimleri (SKT, düşük stok, bütçe aşımı)

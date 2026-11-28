@@ -4,6 +4,10 @@ import { KinlyLogo } from "@/app/kinly-logo";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { getKilerOzeti } from "@/lib/kiler";
 import { getListeSayisi } from "@/lib/alisveris";
+import { getAyOzeti } from "@/lib/cuzdan";
+import { ayAdi, tl } from "@/lib/cuzdan-sabitler";
+import { bugunTR } from "@/lib/kiler-sabitler";
+import { IlerlemeCubugu } from "@/components/ilerleme-cubugu";
 import { AzalanlariEkleButonu } from "./azalanlari-ekle";
 import { miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
 
@@ -22,6 +26,10 @@ export default function AnaSayfa() {
 
       <Suspense fallback={<div className="h-24 animate-pulse rounded-3xl bg-kart" />}>
         <Selam />
+      </Suspense>
+
+      <Suspense fallback={<div className="mt-4 h-28 animate-pulse rounded-3xl bg-kart" />}>
+        <CuzdanKarti />
       </Suspense>
 
       <Suspense fallback={<div className="mt-4 h-24 animate-pulse rounded-3xl bg-kart" />}>
@@ -120,6 +128,39 @@ async function KilerKarti() {
         />
       )}
     </div>
+  );
+}
+
+async function CuzdanKarti() {
+  await getAileliOturum();
+  const ay = bugunTR().slice(0, 7);
+  const o = await getAyOzeti(ay);
+  const oran = o.toplamLimit ? o.gider / o.toplamLimit : 0;
+
+  return (
+    <Link href="/cuzdan" className="mt-4 block rounded-3xl bg-kart p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-extrabold">💰 {ayAdi(ay)}</p>
+        <p className="text-sm font-bold text-yazi-2">Gelir {tl(o.gelir, true)}</p>
+      </div>
+      <p className="mt-2 text-2xl font-extrabold text-vurgu">
+        {tl(o.gider, true)} <span className="text-sm font-bold text-yazi-2">harcandı</span>
+      </p>
+      {o.toplamLimit ? (
+        <div className="mt-3">
+          <IlerlemeCubugu oran={oran} limitli />
+          <p className={`mt-1.5 text-xs font-bold ${oran >= 0.8 ? "text-vurgu" : "text-yazi-2"}`}>
+            {oran >= 1
+              ? `Limit ${tl(o.gider - o.toplamLimit, true)} aşıldı`
+              : `Limitten ${tl(o.toplamLimit - o.gider, true)} kaldı (%${Math.round(oran * 100)})`}
+          </p>
+        </div>
+      ) : (
+        o.islemler.length === 0 && (
+          <p className="mt-1 text-sm font-semibold text-yazi-2">Maaşını ve harcamalarını eklemeye başla.</p>
+        )
+      )}
+    </Link>
   );
 }
 

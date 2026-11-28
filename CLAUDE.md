@@ -49,6 +49,10 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Fonksiyonlar: `shopping_add_from_pantry`, `shopping_add_low_stock`, `shopping_complete` (işaretli + kilere bağlı olanları `pantry_add_stock` ile stoka ekler, işaretlileri siler).
 - Kod: `lib/alisveris.ts`, `app/(uygulama)/alisveris/` (liste + `actions.ts`; "2 kg elma" ayrıştırma orada). Canlı güncelleme: `components/canli-yenile.tsx` (tarayıcı istemcisi `lib/supabase/client.ts`, değişiklikte `router.refresh()`).
 
+### Cüzdan (Faz 4)
+- Tablolar: `transactions` (kind income/expense, amount TL, category, occurred_on, payment_method, note), `budgets` (family_id + category birincil anahtar; `toplam` = genel aylık limit).
+- Kod: `lib/cuzdan.ts` (`getAyOzeti`, `getButceler`, `getIslem`), `lib/cuzdan-sabitler.ts` (kategoriler, `tl()` biçimleme, `tutarCoz()` "1.250,50" ayrıştırma, ay yardımcıları), `app/(uygulama)/cuzdan/` (aylık sayfa `?ay=YYYY-AA`, `yeni`, `[id]`, `butce`, `actions.ts`).
+
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
 - `app/aile/` – aile kur / davet koduyla katıl
