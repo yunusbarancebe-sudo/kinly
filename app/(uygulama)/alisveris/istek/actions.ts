@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { tutarCoz } from "@/lib/cuzdan-sabitler";
-import { linkGecerliMi, linkOnizle } from "@/lib/link-onizleme";
+import { baslikGecerliMi, linkGecerliMi, linkOnizle, linktenBaslik } from "@/lib/link-onizleme";
 
 async function istemci() {
   const supabase = await createClient();
@@ -33,7 +33,9 @@ export async function istekEkle(_o: IstekDurumu, fd: FormData): Promise<IstekDur
     }
   }
 
-  const title = elleBaslik || bilgi.baslik || (url ? url.hostname.replace(/^www\./, "") : "");
+  const siteBasligi = url && baslikGecerliMi(bilgi.baslik, url) ? bilgi.baslik : null;
+  const linkBasligi = url ? linktenBaslik(url) : null;
+  const title = elleBaslik || siteBasligi || linkBasligi || (url ? url.hostname.replace(/^www\./, "") : "");
   if (!title) return { hata: "Bir link yapıştır ya da ne istediğini yaz." };
 
   const { error } = await supabase.from("wishlist_items").insert({
@@ -47,8 +49,22 @@ export async function istekEkle(_o: IstekDurumu, fd: FormData): Promise<IstekDur
   refresh();
   return {
     tamam: true,
-    bilgi: url && !bilgi.baslik ? "Site bilgileri okunamadı; başlığı dokunarak düzenleyebilirsin." : undefined,
+    bilgi:
+      url && !siteBasligi
+        ? "Site sayfasını okumamıza izin vermedi; adı linkten aldık. Fiyatı ve adı \"Düzenle\" ile yazabilirsin."
+        : undefined,
   };
+}
+
+export async function istekGuncelle(id: string, baslik: string, fiyat: string): Promise<string | null> {
+  const supabase = await istemci();
+  const title = baslik.trim().slice(0, 160);
+  if (!title) return "Ad boş olamaz.";
+  const price = fiyat.trim() ? tutarCoz(fiyat) : null;
+  if (fiyat.trim() && !price) return "Fiyat geçerli değil.";
+  const { error } = await supabase.from("wishlist_items").update({ title, price }).eq("id", id);
+  refresh();
+  return error ? "Kaydedilemedi." : null;
 }
 
 export async function istekAlindi(id: string, alindi: boolean) {

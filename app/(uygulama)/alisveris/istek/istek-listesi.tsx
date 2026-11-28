@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { tl } from "@/lib/cuzdan-sabitler";
 import { AnaButon, Girdi, HataMesaji, Kart } from "@/components/ui";
-import { istekAlindi, istekEkle, istekSil, type IstekDurumu } from "./actions";
+import { istekAlindi, istekEkle, istekGuncelle, istekSil, type IstekDurumu } from "./actions";
 
 export type IstekKalemi = {
   id: string;
@@ -66,6 +66,38 @@ export function IstekListesi({ kalemler }: { kalemler: IstekKalemi[] }) {
 
 function Satir({ k }: { k: IstekKalemi }) {
   const [bekliyor, start] = useTransition();
+  const [duzenle, setDuzenle] = useState(false);
+  const [hata, setHata] = useState<string | null>(null);
+
+  if (duzenle) {
+    return (
+      <li className="rounded-2xl bg-kart p-3">
+        <form
+          action={(fd) =>
+            start(async () => {
+              const h = await istekGuncelle(k.id, String(fd.get("baslik") ?? ""), String(fd.get("fiyat") ?? ""));
+              setHata(h);
+              if (!h) setDuzenle(false);
+            })
+          }
+          className="flex flex-col gap-2"
+        >
+          <Girdi name="baslik" defaultValue={k.title} maxLength={160} aria-label="Ad" required />
+          <div className="flex gap-2">
+            <Girdi name="fiyat" inputMode="decimal" defaultValue={k.price ? String(k.price).replace(".", ",") : ""} placeholder="Fiyat ₺" aria-label="Fiyat" />
+            <button type="button" onClick={() => setDuzenle(false)} className="shrink-0 rounded-2xl px-3 font-bold text-yazi-2">
+              Vazgeç
+            </button>
+            <button type="submit" disabled={bekliyor} className="shrink-0 rounded-2xl bg-vurgu px-4 font-extrabold text-zemin disabled:opacity-60">
+              Kaydet
+            </button>
+          </div>
+          <HataMesaji>{hata}</HataMesaji>
+        </form>
+      </li>
+    );
+  }
+
   return (
     <li className={`flex items-center gap-3 rounded-2xl bg-kart p-3 ${k.bought ? "opacity-50" : ""}`}>
       {k.imageUrl ? (
@@ -83,7 +115,12 @@ function Satir({ k }: { k: IstekKalemi }) {
         ) : (
           <p className={`line-clamp-2 font-bold ${k.bought ? "line-through" : ""}`}>{k.title}</p>
         )}
-        <p className="text-sm font-extrabold text-vurgu">{k.price ? tl(k.price) : ""}</p>
+        <p className="text-sm font-extrabold text-vurgu">
+          {k.price ? tl(k.price) : ""}
+          <button type="button" onClick={() => setDuzenle(true)} className="ml-2 text-xs font-bold text-yazi-2 underline underline-offset-2">
+            Düzenle
+          </button>
+        </p>
       </div>
       <div className="flex shrink-0 flex-col gap-1.5">
         <button

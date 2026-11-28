@@ -56,6 +56,45 @@ function fiyatCoz(ham: string | null | undefined): number | null {
   return Number.isFinite(n) && n > 0 && n < 100_000_000 ? Math.round(n * 100) / 100 : null;
 }
 
+// Site bot engeli gösterdiyse gelen başlık işe yaramaz ("Just a moment", "Access Denied" vb.).
+export function baslikGecerliMi(baslik: string | null, url: URL): baslik is string {
+  if (!baslik) return false;
+  const b = baslik.toLocaleLowerCase("tr");
+  const site = url.hostname.replace(/^www\./, "").split(".")[0];
+  if (/just a moment|access denied|attention required|robot|captcha|forbidden|erişim|güvenlik kontrol/.test(b)) return false;
+  if (b.replace(/[^a-z0-9ğüşıöç]/g, "") === site) return false; // sadece "Trendyol" gibi
+  return b.length >= 4;
+}
+
+// Linkin kendisinden ürün adı çıkarır: trendyol.com/marka/urun-adi-p-123 → "Urun adi"
+export function linktenBaslik(url: URL): string | null {
+  const parcalar = url.pathname.split("/").map((p) => {
+    try {
+      return decodeURIComponent(p);
+    } catch {
+      return p;
+    }
+  });
+  const dp = parcalar.indexOf("dp"); // Amazon: /Urun-Adi/dp/ASIN
+  const aday =
+    dp > 0
+      ? parcalar[dp - 1]
+      : parcalar.filter((p) => p.includes("-")).sort((a, b) => b.length - a.length)[0];
+  if (!aday) return null;
+  const temiz = aday
+    .replace(/\.(html?|aspx?)$/i, "")
+    .replace(/-p(m)?-[A-Za-z0-9]+$/i, "") // Trendyol / Hepsiburada ürün kodu
+    .replace(/-[A-Z0-9]{8,}$/, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+  if (temiz.length < 4 || /^\d+$/.test(temiz)) return null;
+  // Trendyol: /marka/urun-adi-p-123 → marka adını başa ekle
+  const i = parcalar.indexOf(aday);
+  const marka = url.hostname.includes("trendyol") && i > 1 ? parcalar[i - 1].replace(/[-_]+/g, " ") : "";
+  const tam = marka && !temiz.toLocaleLowerCase("tr").startsWith(marka.toLocaleLowerCase("tr")) ? `${marka} ${temiz}` : temiz;
+  return (tam.charAt(0).toLocaleUpperCase("tr") + tam.slice(1)).slice(0, 160);
+}
+
 export async function linkOnizle(url: URL): Promise<LinkBilgisi> {
   // Yönlendirmeleri elle izle: her adımda adres yeniden denetlenir (en fazla 4 adım).
   let adres = url;

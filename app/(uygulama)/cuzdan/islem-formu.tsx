@@ -98,30 +98,31 @@ export function IslemFormu({
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Etiket htmlFor="tarih">Tarih</Etiket>
-            <Girdi id="tarih" name="tarih" type="date" defaultValue={islem?.occurredOn ?? bugun} className="px-3" required />
-          </div>
-          {tur === "expense" && (
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-bold text-yazi-2">Ödeme</legend>
-              <div className="flex gap-1 rounded-2xl bg-zemin p-1">
-                {ODEME_SEKILLERI.map((o) => (
-                  <button
-                    key={o.kod}
-                    type="button"
-                    onClick={() => setOdeme(o.kod)}
-                    aria-pressed={odeme === o.kod}
-                    className={`flex-1 rounded-xl py-2.5 text-xs font-extrabold ${odeme === o.kod ? "bg-kart text-yazi" : "text-yazi-2"}`}
-                  >
-                    {o.ad === "Havale/EFT" ? "Havale" : o.ad}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
+        <div>
+          <Etiket htmlFor="tarih">Tarih</Etiket>
+          <Girdi id="tarih" name="tarih" type="date" defaultValue={islem?.occurredOn ?? bugun} className="px-3" required />
         </div>
+
+        {tur === "expense" && (
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-bold text-yazi-2">Ödeme şekli</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {ODEME_SEKILLERI.map((o) => (
+                <button
+                  key={o.kod}
+                  type="button"
+                  onClick={() => setOdeme(o.kod)}
+                  aria-pressed={odeme === o.kod}
+                  className={`rounded-2xl px-2 py-3 text-sm font-extrabold transition ${
+                    odeme === o.kod ? "bg-vurgu text-zemin" : "bg-zemin text-yazi"
+                  }`}
+                >
+                  {o.kod === "kart" ? "💳 Kart" : o.kod === "nakit" ? "💵 Nakit" : "🏦 Havale"}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <div>
           <Etiket htmlFor="not">Açıklama (isteğe bağlı)</Etiket>
