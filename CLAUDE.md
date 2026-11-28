@@ -29,6 +29,7 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 
 ### Supabase
 - Proje: `https://beygyukrnsieoniwwsul.supabase.co` (Frankfurt). Uygulama sadece **publishable key** kullanır (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`); secret/service_role anahtar kullanılmıyor.
+  - ⚠️ 29.11.2026: Vercel'de bu değişkene yanlışlıkla secret anahtar konmuştu (belirti: anonim RPC'ler Vercel'de "permission denied for function", yerelde çalışıyor). Düzeltildi, eski secret anahtar iptal edildi. Vercel'deki değer mutlaka `sb_publishable_` ile başlamalı.
 - Şema değişiklikleri `supabase/migrations/` altında SQL dosyası olarak tutulur; kullanıcı bunları Supabase → **SQL Editor**'e yapıştırıp **Run** ile çalıştırır (CLI yok).
 - **Giriş:** e-posta + şifre (`signUp` / `signInWithPassword`). Supabase'de **"Confirm email" kapalı** (Authentication → Sign In / Providers → Email). Neden: ücretsiz planda özel SMTP olmadan e-posta şablonları düzenlenemiyor, bu yüzden e-posta kodu (OTP) kullanılamadı; sihirli link de iPhone'da PWA'ya geçmiyor. İleride özel SMTP (Resend/Gmail) kurulursa şifre sıfırlama ve e-posta doğrulama eklenebilir.
 - **Aile modeli:** `profiles`, `families` (8 haneli `invite_code`), `family_members` (kullanıcı başına tek aile, rol `owner`/`member`). Yazma işlemleri doğrudan tabloya değil, `security definer` fonksiyonlarla: `create_family`, `join_family`, `regenerate_invite_code`.
