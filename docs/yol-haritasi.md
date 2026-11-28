@@ -61,7 +61,7 @@ Yapılanlar (1. parça):
 - ✅ Kategori kırılımı (yüzde + çubuk)
 - ✅ Aylık toplam ve kategori limitleri; %80 ve aşım uyarıları
 - ✅ Ana sayfada bu ayın özeti
-- ⬜ Telefonda test
+- ✅ Telefonda test edildi
 
 Kalanlar:
 - ⬜ Sabit giderler ve abonelikler (her ay hatırlatma + tek dokunuşla "ödendi")
