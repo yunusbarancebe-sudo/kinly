@@ -39,9 +39,16 @@ Kalanlar:
 - ⬜ Google Sheets barkod kataloğu (Open Food Facts'te olmayan Türk ürünleri için)
 - (SKT ve düşük stok **bildirimleri** Faz 5'te; elimdekilerle tarif önerisi Faz 5'te)
 
-## Faz 3 – Alışveriş ⬜
-- Ortak alışveriş listesi (gerçek zamanlı)
-- Kilerden "bitti → listeye ekle"
+## Faz 3 – Alışveriş 🔄
+Yapılanlar (1. parça):
+- ✅ `shopping_items` tablosu + RLS + canlı güncelleme (`supabase/migrations/20261129010000_alisveris.sql`)
+- ✅ Ortak liste: hızlı ekleme ("2 kg elma"), kilerden öneri, kategoriye göre gruplama, işaretle / sil
+- ✅ Eşler arası anlık güncelleme (Supabase Realtime) + uygulama öne gelince yenileme
+- ✅ Kilerden "Listeye ekle" ve "azalanların hepsini ekle" (liste + ana sayfa)
+- ✅ "Alışverişi bitir": işaretli, kilerde kayıtlı ürünler stoka eklenir, liste temizlenir
+- ⬜ Telefonda iki kişiyle test
+
+Kalanlar:
 - Fiş okuma (fotoğraftan kalemler ve fiyatlar)
 - Fiyat geçmişi
 - Linkten wish list

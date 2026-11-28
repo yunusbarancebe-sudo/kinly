@@ -6,7 +6,13 @@ import { getKilerUrunu } from "@/lib/kiler";
 import { bugunTR, kategori, miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
 import { UrunGorseli } from "@/components/urun-gorseli";
 import { Kart } from "@/components/ui";
-import { DuzenleFormu, PartiButonlari, StokEkleFormu, StokKontrol } from "./urun-kontrolleri";
+import {
+  DuzenleFormu,
+  ListeyeEkleButonu,
+  PartiButonlari,
+  StokEkleFormu,
+  StokKontrol,
+} from "./urun-kontrolleri";
 
 export const metadata: Metadata = { title: "Ürün · kinly" };
 
@@ -68,6 +74,9 @@ async function UrunIcerigi({
             Azaldı: uyarı sınırı {miktarMetni(urun.minQuantity, urun.unit)}
           </p>
         )}
+        <div className="mt-4">
+          <ListeyeEkleButonu id={urun.id} />
+        </div>
       </Kart>
 
       <Kart>

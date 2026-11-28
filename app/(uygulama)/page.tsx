@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { KinlyLogo } from "@/app/kinly-logo";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { getKilerOzeti } from "@/lib/kiler";
+import { getListeSayisi } from "@/lib/alisveris";
+import { AzalanlariEkleButonu } from "./azalanlari-ekle";
 import { miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
 
 export default function AnaSayfa() {
@@ -20,6 +22,10 @@ export default function AnaSayfa() {
 
       <Suspense fallback={<div className="h-24 animate-pulse rounded-3xl bg-kart" />}>
         <Selam />
+      </Suspense>
+
+      <Suspense fallback={<div className="mt-4 h-24 animate-pulse rounded-3xl bg-kart" />}>
+        <AlisverisKarti />
       </Suspense>
 
       <Suspense fallback={<div className="mt-4 h-32 animate-pulse rounded-3xl bg-kart" />}>
@@ -110,18 +116,36 @@ async function KilerKarti() {
             ad: u.name,
             sag: miktarMetni(u.quantity, u.unit),
           }))}
+          alt={<AzalanlariEkleButonu />}
         />
       )}
     </div>
   );
 }
 
+async function AlisverisKarti() {
+  const sayi = await getListeSayisi();
+  return (
+    <Link href="/alisveris" className="mt-4 flex items-center justify-between gap-3 rounded-3xl bg-kart p-5">
+      <div>
+        <p className="font-extrabold">🛒 Alışveriş listesi</p>
+        <p className="mt-1 text-sm font-semibold text-yazi-2">
+          {sayi > 0 ? `${sayi} ürün alınmayı bekliyor` : "Liste boş"}
+        </p>
+      </div>
+      <span className="text-2xl font-extrabold text-vurgu">{sayi > 0 ? sayi : "+"}</span>
+    </Link>
+  );
+}
+
 function OzetListesi({
   baslik,
   satirlar,
+  alt,
 }: {
   baslik: string;
   satirlar: { id: string; ad: string; sag: string }[];
+  alt?: React.ReactNode;
 }) {
   return (
     <div className="rounded-3xl bg-kart p-5">
@@ -136,6 +160,7 @@ function OzetListesi({
           </li>
         ))}
       </ul>
+      {alt}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   type FormDurumu,
 } from "../actions";
 import { UrunAlanlari } from "../urun-alanlari";
+import { kilerdenListeyeEkle } from "../../alisveris/actions";
 
 const BOS: FormDurumu = {};
 
@@ -64,6 +65,29 @@ export function StokKontrol({ id, miktar, birim }: { id: string; miktar: number;
         </button>
       )}
       {hata && <HataMesaji>{hata}</HataMesaji>}
+    </div>
+  );
+}
+
+export function ListeyeEkleButonu({ id }: { id: string }) {
+  const [bekliyor, start] = useTransition();
+  const [sonuc, setSonuc] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        disabled={bekliyor || sonuc === "ok"}
+        onClick={() =>
+          start(async () => {
+            const hata = await kilerdenListeyeEkle(id);
+            setSonuc(hata ?? "ok");
+          })
+        }
+        className="w-full rounded-2xl border-2 border-yazi-2/30 px-5 py-3 font-extrabold text-yazi transition active:scale-[0.98] disabled:opacity-70"
+      >
+        {sonuc === "ok" ? "✓ Alışveriş listesinde" : bekliyor ? "Ekleniyor…" : "🛒 Alışveriş listesine ekle"}
+      </button>
+      {sonuc && sonuc !== "ok" && <HataMesaji>{sonuc}</HataMesaji>}
     </div>
   );
 }

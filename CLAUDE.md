@@ -44,6 +44,11 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Kod: `lib/kiler.ts` (okuma), `lib/kiler-sabitler.ts` (kategoriler, birimler, SKT hesapları, Türkiye saati), `app/(uygulama)/kiler/` (liste, `yeni`, `[id]`, `actions.ts`).
 - Barkod: `components/barkod-okuyucu.tsx`. Yerleşik `BarcodeDetector` yoksa `barcode-detector/ponyfill` (ZXing WASM). WASM dosyası `postinstall` ile `public/zxing/`'e kopyalanır (git'e girmez). Ürün bilgisi Open Food Facts API'den (anahtar gerekmez); sadece `images.openfoodfacts.org` görsellerine izin var.
 
+### Alışveriş (Faz 3)
+- Tablo: `shopping_items` (isteğe bağlı `product_id` ile kilere bağlı; `checked`). Realtime yayınında (`supabase_realtime`).
+- Fonksiyonlar: `shopping_add_from_pantry`, `shopping_add_low_stock`, `shopping_complete` (işaretli + kilere bağlı olanları `pantry_add_stock` ile stoka ekler, işaretlileri siler).
+- Kod: `lib/alisveris.ts`, `app/(uygulama)/alisveris/` (liste + `actions.ts`; "2 kg elma" ayrıştırma orada). Canlı güncelleme: `components/canli-yenile.tsx` (tarayıcı istemcisi `lib/supabase/client.ts`, değişiklikte `router.refresh()`).
+
 ### Dosya düzeni
 - `app/giris/` – e-posta + şifre ile giriş / hesap oluşturma
 - `app/aile/` – aile kur / davet koduyla katıl
