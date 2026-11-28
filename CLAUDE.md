@@ -27,8 +27,21 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Git commit kimliği bu depoya özel: `yunusbarancebe-sudo <yunusbarancebe-sudo@users.noreply.github.com>` (iş e-postası kullanılmıyor). Push için Claude'un kendi kabuğu GitHub girişi açamaz; push kullanıcının Terminal panelinde yapılır.
 - Ortam değişkenleri: `.env.example` şablon; gerçek değerler `.env.local` dosyasında (git'e girmez) ve Vercel → Settings → Environment Variables'da.
 
+### Supabase
+- Proje: `https://beygyukrnsieoniwwsul.supabase.co` (Frankfurt). Uygulama sadece **publishable key** kullanır (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`); secret/service_role anahtar kullanılmıyor.
+- Şema değişiklikleri `supabase/migrations/` altında SQL dosyası olarak tutulur; kullanıcı bunları Supabase → **SQL Editor**'e yapıştırıp **Run** ile çalıştırır (CLI yok).
+- **Giriş:** e-postaya 6 haneli kod (OTP). Sihirli link kullanılmıyor (iPhone'da PWA'ya geçmiyor). Supabase → Authentication → Emails'te "Magic Link" ve "Confirm signup" şablonları `{{ .Token }}` içerir (`supabase/templates/giris-kodu.html`). Yerleşik e-posta servisinin saatlik gönderim limiti düşük; ileride özel SMTP (ör. Resend) gerekebilir.
+- **Aile modeli:** `profiles`, `families` (8 haneli `invite_code`), `family_members` (kullanıcı başına tek aile, rol `owner`/`member`). Yazma işlemleri doğrudan tabloya değil, `security definer` fonksiyonlarla: `create_family`, `join_family`, `regenerate_invite_code`.
+- **RLS kuralı:** her yeni aile tablosunda `family_id uuid not null references families` + politika `family_id = (select public.my_family_id())`.
+- Kod tarafı: `lib/supabase/server.ts` (sunucu istemcisi), `proxy.ts` (oturum yenileme + /giris yönlendirmesi), `lib/aile.ts` (oturum/aile okuma; `getOturum`, `getAileliOturum`, `getAileUyeleri`).
+- Cache Components açık: oturum okuyan her bileşen `<Suspense>` içinde olmalı (yoksa derleme hatası).
+
 ### Dosya düzeni
-- `app/page.tsx` – açılış ekranı
+- `app/giris/` – e-posta + kod ile giriş
+- `app/aile/` – aile kur / davet koduyla katıl
+- `app/(uygulama)/` – giriş yapmış ve ailesi olan kullanıcının sayfaları (alt menülü): ana sayfa, `kiler`, `alisveris`, `cuzdan`, `ayarlar`
+- `app/cevrimdisi/` – internet yokken gösterilen sayfa
+- `components/` – ortak arayüz parçaları (`ui.tsx`, `alt-menu.tsx`, `sayfa-basligi.tsx`)
 - `app/layout.tsx` – genel iskelet, Nunito yazı tipi, metadata/viewport (tema rengi, iOS ayarları)
 - `app/kinly-logo.tsx` – kavanoz logosu bileşeni
 - `app/globals.css` – marka renkleri Tailwind teması olarak (`bg-zemin`, `bg-kart`, `text-vurgu`, `text-yazi`, `text-yazi-2`)

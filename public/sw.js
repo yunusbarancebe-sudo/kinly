@@ -1,11 +1,12 @@
-// Kinly service worker (Faz 0: temel sürüm).
-// Sayfalar önce internetten istenir; bağlantı yoksa son kaydedilen açılış ekranı gösterilir.
+// Kinly service worker.
+// Sayfalar her zaman internetten istenir (aile verisi önbelleğe alınmaz).
+// Bağlantı yoksa "İnternet bağlantısı yok" sayfası gösterilir.
 // Bildirimler (SKT, düşük stok) sonraki fazlarda buraya eklenecek.
-const CACHE = "kinly-v1";
-const OFFLINE_URLS = ["/"];
+const CACHE = "kinly-v2";
+const OFFLINE_URL = "/cevrimdisi";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(OFFLINE_URLS)));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE_URL)));
   self.skipWaiting();
 });
 
@@ -20,9 +21,5 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
-  event.respondWith(
-    fetch(event.request).catch(() =>
-      caches.match(event.request).then((res) => res || caches.match("/")),
-    ),
-  );
+  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
 });
