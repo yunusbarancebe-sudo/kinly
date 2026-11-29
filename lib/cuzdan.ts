@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getAileliOturum } from "@/lib/aile";
 import { ayKaydir } from "@/lib/cuzdan-sabitler";
@@ -40,7 +41,9 @@ function satirdanIslem(r: Record<string, unknown>): Islem {
   };
 }
 
-export async function getButceler(): Promise<Record<string, number>> {
+export const getButceler = cache(butceleriOku);
+
+async function butceleriOku(): Promise<Record<string, number>> {
   await getAileliOturum();
   const supabase = await createClient();
   const { data, error } = await supabase.from("budgets").select("category, monthly_limit");

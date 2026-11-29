@@ -65,7 +65,9 @@ export type Uye = {
   joinedAt: string;
 };
 
-export async function getAileUyeleri(): Promise<Uye[]> {
+export const getAileUyeleri = cache(aileUyeleriniOku);
+
+async function aileUyeleriniOku(): Promise<Uye[]> {
   const { aile } = await getAileliOturum();
   const supabase = await createClient();
   const { data, error } = await supabase

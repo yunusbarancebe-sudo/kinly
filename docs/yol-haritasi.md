@@ -1,5 +1,10 @@
 # Kinly yol haritası
 
+## v1 güncellemesi (29.11.2026)
+- ✅ Ana sayfa hızı: Vercel bölgesi Frankfurt (veritabanıyla aynı yer), tekrar okumalar önbellekte
+- ✅ iPhone'da üstte kayma / buğulu logo: durum çubuğu düz koyu (ikon yeniden eklenmeli)
+- ✅ İstek listesi kaldırıldı
+
 Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 
 ## Faz 0 – Kurulum ✅
@@ -52,7 +57,7 @@ Yapılanlar (1. parça):
 - ✅ Telefonda iki kişiyle test edildi
 
 2. parça (toplu tur, kod yazıldı · SQL çalıştırılıp test edilecek):
-- 🧪 Linkten istek listesi (başlık/görsel/fiyat otomatik okunur)
+- ❌ Linkten istek listesi — v1 güncellemesinde kaldırıldı
 - 🧪 Siri / Kısayollar: Ayarlar'dan kişisel anahtar + `/api/kisayol` ("Hey Siri, listeye ekle")
 
 Kalanlar:

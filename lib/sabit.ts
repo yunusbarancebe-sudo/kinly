@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getAileliOturum } from "@/lib/aile";
 import { ayKaydir } from "@/lib/cuzdan-sabitler";
@@ -34,7 +35,9 @@ export function vadeTarihi(ay: string, gun: number) {
   return `${ay}-${String(Math.min(gun, ayinGunSayisi(ay))).padStart(2, "0")}`;
 }
 
-export async function getSabitDurumlari(): Promise<{ ay: string; bugun: string; kalemler: SabitDurum[] }> {
+export const getSabitDurumlari = cache(sabitDurumlariniOku);
+
+async function sabitDurumlariniOku(): Promise<{ ay: string; bugun: string; kalemler: SabitDurum[] }> {
   await getAileliOturum();
   const supabase = await createClient();
   const bugun = bugunTR();

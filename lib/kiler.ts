@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getAileliOturum } from "@/lib/aile";
 import { bugunTR, gunFarki, SKT_UYARI_GUN } from "@/lib/kiler-sabitler";
@@ -62,7 +63,10 @@ function donustur(r: OverviewRow): KilerUrunu {
 const ALANLAR =
   "id, name, brand, barcode, category, unit, min_quantity, is_medicine, image_url, note, quantity, next_expiry";
 
-export async function getKilerUrunleri(): Promise<KilerUrunu[]> {
+// Aynı istek içinde birden çok kart çağırsa da veritabanına bir kez gider.
+export const getKilerUrunleri = cache(kilerUrunleriniOku);
+
+async function kilerUrunleriniOku(): Promise<KilerUrunu[]> {
   await getAileliOturum();
   const supabase = await createClient();
   const { data, error } = await supabase

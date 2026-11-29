@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "kinly",
-    statusBarStyle: "black-translucent",
+    // "black": durum çubuğu düz koyu; içerik onun ALTINDAN başlar (yarı saydam modda logo çubuğun altına girip buğulu görünüyordu).
+    statusBarStyle: "black",
   },
   formatDetection: { telephone: false },
 };
