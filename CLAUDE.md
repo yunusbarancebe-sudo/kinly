@@ -104,5 +104,17 @@ Kullanıcının bilgisayarı Windows 11 / PowerShell. Node.js ve Git winget ile 
 <svg viewBox="0 0 100 100"><rect x="32" y="16" width="36" height="10" rx="4" fill="#F47C9C"/><rect x="24" y="30" width="52" height="54" rx="14" fill="none" stroke="#E9F2EE" stroke-width="6"/><path d="M50 72 C37 63 35 54 41 50 C45 47 50 50 50 53 C50 50 55 47 59 50 C65 54 63 63 50 72 Z" fill="#F47C9C"/></svg>
 ```
 
+## Çalışma akışı (her oturumda böyle yapıyoruz)
+1. Kodu yaz → `npm.cmd run lint` + `npm.cmd run build` hatasız olmalı. PowerShell'de her komuttan önce PATH yenile:
+   `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`
+2. Veritabanı değişikliği varsa: `supabase/migrations/` altına yeni SQL dosyası yaz (RLS + `grant` unutma), içeriği `Set-Clipboard` ile panoya koy, kullanıcı Supabase → SQL Editor → yeni sorgu → Ctrl+V → Run yapar. **SQL çalıştırılmadan o tabloyu kullanan kodu push etme** (canlı site bozulur).
+3. `git commit` Claude'un kabuğunda yapılır; `git push` ise kullanıcının Terminal panelinde (`& 'C:\Program Files\Git\cmd\git.exe' push`) çünkü GitHub girişi orada.
+4. Vercel main'e her push'ta otomatik yayınlar (~1-2 dk). Yayını Vercel → Deployments'tan veya canlı uç noktayı yoklayarak doğrula.
+5. Gizli değerler (API anahtarı, şifre) sitelere Claude tarafından YAZILMAZ; değer `.env.local`'da/panoda hazırlanır, kullanıcı yapıştırır.
+6. Giriş gerektiren ekranları Claude canlıda göremez; telefonda testi kullanıcı yapar, sorun olursa Vercel → Logs'a bakılır.
+7. Kullanıcının kota tercihi: uzun toplu işlerde `get_usage` ile kotayı izle; haftalık kota ~%98'e gelirse dur, ek kredi (extra usage) kullanma.
+
 ## Durum
 Güncel faz ve yapılacaklar için: [docs/yol-haritasi.md](docs/yol-haritasi.md)
+- Son durum (29.11.2026): Faz 0-4 ve Faz 5'in çoğu yayında. 🧪 işaretli özellikler telefonda test bekliyor.
+- Sıradaki adaylar: telefon testlerinden gelen düzeltmeler, fiş okuma (yapay zekâ anahtarı gerekir), Google Sheets barkod kataloğu + gece yedekleri (Google hesabı gerekir).
