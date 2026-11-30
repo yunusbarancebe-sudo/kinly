@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { GIDER_KATEGORILERI, tutarCoz } from "@/lib/cuzdan-sabitler";
+import { GIDER_KATEGORILERI, tl, tutarCoz } from "@/lib/cuzdan-sabitler";
+import { aileyeBildir, benimAdim } from "@/lib/aile-bildirim";
 
 async function istemci() {
   const supabase = await createClient();
@@ -66,6 +67,19 @@ export async function katkiEkle(_o: FinansDurumu, fd: FormData): Promise<FinansD
     note: metin(fd, "not", 100) || null,
   });
   if (error) return { hata: "Kaydedilemedi. Tekrar dene." };
+
+  const [{ data: hedef }, ad] = await Promise.all([
+    supabase.from("savings_goals").select("name, emoji").eq("id", goalId).maybeSingle(),
+    benimAdim(),
+  ]);
+  if (hedef) {
+    await aileyeBildir(
+      "hedef",
+      cek ? `${hedef.emoji} ${ad} "${hedef.name}" hedefinden para çekti` : `${hedef.emoji} ${ad} "${hedef.name}" hedefine para ekledi`,
+      tl(tutar),
+      "/cuzdan/hedefler",
+    );
+  }
   refresh();
   return { tamam: true };
 }

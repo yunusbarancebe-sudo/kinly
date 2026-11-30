@@ -4,11 +4,14 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
+  cuzdanKategori,
   GELIR_KATEGORILERI,
   GIDER_KATEGORILERI,
   ODEME_SEKILLERI,
+  tl,
   tutarCoz,
 } from "@/lib/cuzdan-sabitler";
+import { aileyeBildir, benimAdim } from "@/lib/aile-bildirim";
 
 async function aileliIstemci() {
   const supabase = await createClient();
@@ -52,6 +55,16 @@ export async function islemEkle(_o: IslemDurumu, formData: FormData): Promise<Is
   if ("hata" in s) return { hata: s.hata };
   const { error } = await supabase.from("transactions").insert(s.veri);
   if (error) return { hata: "Kaydedilemedi. Tekrar dene." };
+
+  const ad = await benimAdim();
+  const kat = cuzdanKategori(s.veri.category).ad;
+  const gelir = s.veri.kind === "income";
+  await aileyeBildir(
+    gelir ? "gelir" : "gider",
+    gelir ? `💼 ${ad} gelir ekledi` : `💸 ${ad} harcama yaptı`,
+    `${s.veri.note ? `${s.veri.note} · ` : ""}${kat} · ${tl(s.veri.amount)}`,
+    `/cuzdan?ay=${s.veri.occurred_on.slice(0, 7)}`,
+  );
   redirect(`/cuzdan?ay=${s.veri.occurred_on.slice(0, 7)}`);
 }
 

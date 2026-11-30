@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { aileyeBildir, benimAdim } from "@/lib/aile-bildirim";
 
 async function aileliIstemci() {
   const supabase = await createClient();
@@ -115,7 +116,18 @@ export async function azalanlariEkle(): Promise<{ eklenen: number; hata?: string
 export async function alisverisiBitir(): Promise<{ kilere: number; hata?: string }> {
   const { supabase } = await aileliIstemci();
   const { data, error } = await supabase.rpc("shopping_complete");
+  if (error) {
+    refresh();
+    return { kilere: 0, hata: "Tamamlanamadı. Tekrar dene." };
+  }
+  const kilere = Number(data ?? 0);
+  const ad = await benimAdim();
+  await aileyeBildir(
+    "alisveris",
+    `🛒 ${ad} alışverişi bitirdi`,
+    kilere > 0 ? `${kilere} ürün kilere eklendi` : undefined,
+    "/kiler",
+  );
   refresh();
-  if (error) return { kilere: 0, hata: "Tamamlanamadı. Tekrar dene." };
-  return { kilere: Number(data ?? 0) };
+  return { kilere };
 }

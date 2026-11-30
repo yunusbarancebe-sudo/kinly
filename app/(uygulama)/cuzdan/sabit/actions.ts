@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { GELIR_KATEGORILERI, GIDER_KATEGORILERI, tutarCoz } from "@/lib/cuzdan-sabitler";
+import { GELIR_KATEGORILERI, GIDER_KATEGORILERI, tl, tutarCoz } from "@/lib/cuzdan-sabitler";
+import { aileyeBildir, benimAdim } from "@/lib/aile-bildirim";
 import { bugunTR } from "@/lib/kiler-sabitler";
 import { vadeTarihi } from "@/lib/sabit";
 
@@ -73,6 +74,14 @@ export async function odendiIsaretle(id: string) {
     note: k.name,
     recurring_id: k.id,
   });
+  const ad = await benimAdim();
+  const gelir = k.kind === "income";
+  await aileyeBildir(
+    "odeme",
+    gelir ? `💼 ${ad}: ${k.name} alındı` : `📅 ${ad}: ${k.name} ödendi`,
+    tl(Number(k.amount)),
+    "/cuzdan/sabit",
+  );
   refresh();
 }
 

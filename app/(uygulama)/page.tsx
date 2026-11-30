@@ -6,6 +6,8 @@ import { getKilerOzeti } from "@/lib/kiler";
 import { getListeSayisi } from "@/lib/alisveris";
 import { getAyOzeti } from "@/lib/cuzdan";
 import { getYaklasanOdemeler } from "@/lib/sabit";
+import { getOkunmamisSayisi } from "@/lib/aile-kutusu";
+import { CanliYenile } from "@/components/canli-yenile";
 import { ayAdi, tl } from "@/lib/cuzdan-sabitler";
 import { bugunTR } from "@/lib/kiler-sabitler";
 import { IlerlemeCubugu } from "@/components/ilerleme-cubugu";
@@ -23,6 +25,9 @@ export default function AnaSayfa() {
             <AileAdi />
           </Suspense>
         </div>
+        <Suspense fallback={<ZilDugmesi sayi={0} />}>
+          <Zil />
+        </Suspense>
       </header>
 
       <Suspense fallback={<div className="h-24 animate-pulse rounded-3xl bg-kart" />}>
@@ -51,6 +56,34 @@ export default function AnaSayfa() {
         <Kisayol href="/cuzdan" ad="Cüzdan" />
       </div>
     </>
+  );
+}
+
+async function Zil() {
+  const { aile } = await getAileliOturum();
+  const sayi = await getOkunmamisSayisi();
+  return (
+    <>
+      <CanliYenile tablo="family_notifications" familyId={aile.id} />
+      <ZilDugmesi sayi={sayi} />
+    </>
+  );
+}
+
+function ZilDugmesi({ sayi }: { sayi: number }) {
+  return (
+    <Link
+      href="/bildirimler"
+      aria-label={sayi > 0 ? `Aile kutusu, ${sayi} yeni` : "Aile kutusu"}
+      className="relative ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-kart text-xl"
+    >
+      📬
+      {sayi > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-vurgu px-1 text-xs font-extrabold text-zemin">
+          {sayi > 9 ? "9+" : sayi}
+        </span>
+      )}
+    </Link>
   );
 }
 

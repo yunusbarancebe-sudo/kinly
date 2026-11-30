@@ -2,7 +2,7 @@
 // Sayfalar her zaman internetten istenir (aile verisi önbelleğe alınmaz).
 // Bağlantı yoksa "İnternet bağlantısı yok" sayfası gösterilir.
 // Günlük push bildirimlerini gösterir (SKT, ödeme günü, azalan ürünler).
-const CACHE = "kinly-v3";
+const CACHE = "kinly-v4";
 const OFFLINE_URL = "/cevrimdisi";
 
 self.addEventListener("install", (event) => {
@@ -37,7 +37,7 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: { url: veri.url || "/" },
-      tag: "kinly-gunluk",
+      tag: veri.tag || "kinly-gunluk",
     }),
   );
 });

@@ -5,6 +5,11 @@
 - ✅ iPhone'da üstte kayma / buğulu logo: durum çubuğu düz koyu (ikon yeniden eklenmeli)
 - ✅ İstek listesi kaldırıldı
 
+## v1.1 – Aile kutusu (30.11.2026)
+- 🧪 Aile içi olaylar: gelir/harcama, sabit ödeme, hedefe para, alışveriş bitti → eşin telefonuna anında push + 📬 Aile kutusu
+- 🧪 Aileye mesaj yazma; ana sayfada okunmamış rozeti
+- ⬜ (İleride) kişi bazında "hangi olaylar için bildirim gelsin" ayarı
+
 Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 
 ## Faz 0 – Kurulum ✅

@@ -65,6 +65,12 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Tarifler: `lib/tarifler.ts` (statik ~25 ev tarifi, anahtar kelime eşleşmesi), `kiler/tarifler/`.
 - Fotoğraf: Storage bucket `urun-gorselleri` (herkese açık okuma, aile klasörüne yazma `family_id/…`), `components/foto-yukle.tsx` (640 px JPEG'e küçültür).
 
+### Aile kutusu (aile içi olaylar + mesajlar)
+- Tablo `family_notifications` (kind: gelir/gider/odeme/hedef/alisveris/mesaj/diger; realtime yayınında). `profiles.inbox_seen_at` okunmamış sayısı için.
+- `notify_family(kind, title, body, url)` olayı yazar ve diğer üyelerin push aboneliklerini döner; gönderim `lib/aile-bildirim.ts` → `aileyeBildir()` (hata asıl işlemi bozmaz). Yeni bir aile olayı eklemek = ilgili Server Action'da `await aileyeBildir(...)`.
+- Şu an bağlı olaylar: gelir/harcama ekleme (`cuzdan/actions.ts`), sabit ödeme "ödendi" (`cuzdan/sabit/actions.ts`), hedefe para (`cuzdan/finans-actions.ts`), alışverişi bitir (`alisveris/actions.ts`), mesaj (`bildirimler/actions.ts`).
+- Sayfa: `app/(uygulama)/bildirimler/`; ana sayfada 📬 zil + okunmamış rozeti.
+
 ### Bildirimler
 - `push_subscriptions` (cihaz başına), `app_secrets` (kimse okuyamaz; `cron` anahtarı). `push_due_notifications(secret)` aile başına günlük özet metni üretir; `/api/cron/bildirim` (Vercel Cron, `vercel.json`, 06:00 UTC = 09:00 TR) `web-push` ile gönderir, 404/410'da aboneliği siler.
 - Ortam değişkenleri (yerelde `.env.local`, Vercel'de de olmalı): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. `NEXT_PUBLIC_` olanlar derleme anında gömülür → Vercel'e ekledikten sonra yeniden yayın gerekir.
