@@ -52,7 +52,8 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 
 ### Cüzdan (Faz 4)
 - Tablolar: `transactions` (kind income/expense, amount TL, category, occurred_on, payment_method, note), `budgets` (family_id + category birincil anahtar; `toplam` = genel aylık limit).
-- Kod: `lib/cuzdan.ts` (`getAyOzeti`, `getButceler`, `getIslem`), `lib/cuzdan-sabitler.ts` (kategoriler, `tl()` biçimleme, `tutarCoz()` "1.250,50" ayrıştırma, ay yardımcıları), `app/(uygulama)/cuzdan/` (aylık sayfa `?ay=YYYY-AA`, `yeni`, `[id]`, `butce`, `actions.ts`).
+- Maaş günü dönemi: `families.month_start_day` (1 = takvim ayı; `set_month_start_day()` ile), oturumda `aile.donemGunu`. Yardımcılar `donemAraligi`, `tarihinDonemi`, `donemEtiketi` (gün ≥15 → dönem bittiği ayın adını alır). Cüzdan sayfası `?ay=` ya da `?gun=YYYY-AA-GG` alır. Sabit ödemeler takvim ayında kalır.
+- Kod: `lib/cuzdan.ts` (`getAyOzeti`, `getBuDonem`, `getButceler`, `getIslem`), `lib/cuzdan-sabitler.ts` (kategoriler, `tl()` biçimleme, `tutarCoz()` "1.250,50" ayrıştırma, ay yardımcıları), `app/(uygulama)/cuzdan/` (aylık sayfa `?ay=YYYY-AA`, `yeni`, `[id]`, `butce`, `actions.ts`).
 
 ### Toplu tur (Faz 4-5 ek özellikler)
 - Sabit ödemeler: `recurring_items` + `transactions.recurring_id` (bu ay ödendi mi = o ay recurring_id'li işlem var mı). Kod: `lib/sabit.ts`, `app/(uygulama)/cuzdan/sabit/`.

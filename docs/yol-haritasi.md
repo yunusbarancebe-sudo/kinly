@@ -10,6 +10,9 @@
 - 🧪 Aileye mesaj yazma; ana sayfada okunmamış rozeti
 - ⬜ (İleride) kişi bazında "hangi olaylar için bildirim gelsin" ayarı
 
+## v1.2 – Maaş gününe göre ay (01.12.2026)
+- 🧪 Cüzdan → Ay & limitler'den maaş günü; Cüzdan, ana sayfa ve Analiz o günden başlayan döneme göre (ör. 30 → Aralık = 30 Kas – 29 Ara). Sabit ödemeler takvim ayında kalır.
+
 Durum işaretleri: ✅ bitti · 🔄 sürüyor · ⬜ bekliyor
 
 ## Faz 0 – Kurulum ✅
