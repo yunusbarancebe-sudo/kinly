@@ -63,9 +63,9 @@ export async function islemEkle(_o: IslemDurumu, formData: FormData): Promise<Is
     gelir ? "gelir" : "gider",
     gelir ? `💼 ${ad} gelir ekledi` : `💸 ${ad} harcama yaptı`,
     `${s.veri.note ? `${s.veri.note} · ` : ""}${kat} · ${tl(s.veri.amount)}`,
-    `/cuzdan?ay=${s.veri.occurred_on.slice(0, 7)}`,
+    `/cuzdan?gun=${s.veri.occurred_on}`,
   );
-  redirect(`/cuzdan?ay=${s.veri.occurred_on.slice(0, 7)}`);
+  redirect(`/cuzdan?gun=${s.veri.occurred_on}`);
 }
 
 export async function islemGuncelle(_o: IslemDurumu, formData: FormData): Promise<IslemDurumu> {
@@ -75,13 +75,26 @@ export async function islemGuncelle(_o: IslemDurumu, formData: FormData): Promis
   if ("hata" in s) return { hata: s.hata };
   const { error } = await supabase.from("transactions").update(s.veri).eq("id", id);
   if (error) return { hata: "Kaydedilemedi. Tekrar dene." };
-  redirect(`/cuzdan?ay=${s.veri.occurred_on.slice(0, 7)}`);
+  redirect(`/cuzdan?gun=${s.veri.occurred_on}`);
 }
 
-export async function islemSil(id: string, ay: string) {
+export async function islemSil(id: string, tarih: string) {
   const supabase = await aileliIstemci();
   await supabase.from("transactions").delete().eq("id", id);
-  redirect(`/cuzdan?ay=${/^\d{4}-\d{2}$/.test(ay) ? ay : ""}`);
+  redirect(/^\d{4}-\d{2}-\d{2}$/.test(tarih) ? `/cuzdan?gun=${tarih}` : "/cuzdan");
+}
+
+export type DonemDurumu = { hata?: string; tamam?: boolean };
+
+// Cüzdan ayının başladığı gün (maaş günü).
+export async function donemGunuKaydet(_o: DonemDurumu, formData: FormData): Promise<DonemDurumu> {
+  const supabase = await aileliIstemci();
+  const gun = Number(formData.get("gun"));
+  if (!Number.isInteger(gun) || gun < 1 || gun > 31) return { hata: "Bir gün seç." };
+  const { error } = await supabase.rpc("set_month_start_day", { p_day: gun });
+  if (error) return { hata: "Kaydedilemedi. Tekrar dene." };
+  refresh();
+  return { tamam: true };
 }
 
 export type ButceDurumu = { hata?: string; tamam?: boolean };

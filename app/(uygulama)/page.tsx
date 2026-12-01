@@ -4,12 +4,11 @@ import { KinlyLogo } from "@/app/kinly-logo";
 import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { getKilerOzeti } from "@/lib/kiler";
 import { getListeSayisi } from "@/lib/alisveris";
-import { getAyOzeti } from "@/lib/cuzdan";
+import { getAyOzeti, getBuDonem } from "@/lib/cuzdan";
 import { getYaklasanOdemeler } from "@/lib/sabit";
 import { getOkunmamisSayisi } from "@/lib/aile-kutusu";
 import { CanliYenile } from "@/components/canli-yenile";
 import { ayAdi, tl } from "@/lib/cuzdan-sabitler";
-import { bugunTR } from "@/lib/kiler-sabitler";
 import { IlerlemeCubugu } from "@/components/ilerleme-cubugu";
 import { AzalanlariEkleButonu } from "./azalanlari-ekle";
 import { miktarMetni, sktDurumu } from "@/lib/kiler-sabitler";
@@ -170,8 +169,7 @@ async function KilerKarti() {
 }
 
 async function CuzdanKarti() {
-  await getAileliOturum();
-  const ay = bugunTR().slice(0, 7);
+  const { ay } = await getBuDonem();
   const o = await getAyOzeti(ay);
   const oran = o.toplamLimit ? o.gider / o.toplamLimit : 0;
 

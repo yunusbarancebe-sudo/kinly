@@ -4,7 +4,16 @@ import { Suspense } from "react";
 import { getAyOzeti, type Islem } from "@/lib/cuzdan";
 import { bugunTR } from "@/lib/kiler-sabitler";
 import { getAileliOturum } from "@/lib/aile";
-import { ayAdi, ayGecerliMi, ayKaydir, cuzdanKategori, gunBasligi, tl } from "@/lib/cuzdan-sabitler";
+import {
+  ayAdi,
+  ayGecerliMi,
+  ayKaydir,
+  cuzdanKategori,
+  donemEtiketi,
+  gunBasligi,
+  tarihinDonemi,
+  tl,
+} from "@/lib/cuzdan-sabitler";
 import { IlerlemeCubugu } from "@/components/ilerleme-cubugu";
 import { Kart } from "@/components/ui";
 
@@ -23,7 +32,7 @@ export default function CuzdanSayfasi({ searchParams }: PageProps<"/cuzdan">) {
       <nav aria-label="Cüzdan bölümleri" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 pb-1">
         {[
           ["/cuzdan/sabit", "📅 Sabit ödemeler"],
-          ["/cuzdan/butce", "🎚️ Limitler"],
+          ["/cuzdan/butce", "🎚️ Ay & limitler"],
           ["/cuzdan/hedefler", "🎯 Hedefler"],
           ["/cuzdan/kartlar", "💳 Kart & taksit"],
           ["/cuzdan/garantiler", "🧾 Garantiler"],
@@ -58,10 +67,16 @@ export default function CuzdanSayfasi({ searchParams }: PageProps<"/cuzdan">) {
 }
 
 async function CuzdanIcerigi({ searchParams }: { searchParams: PageProps<"/cuzdan">["searchParams"] }) {
-  await getAileliOturum();
-  const { ay: ayParam } = await searchParams;
-  const buAy = bugunTR().slice(0, 7);
-  const ay = ayGecerliMi(ayParam) ? ayParam : buAy;
+  const { aile } = await getAileliOturum();
+  const donemGunu = aile.donemGunu;
+  const { ay: ayParam, gun: gunParam } = await searchParams;
+  const buAy = tarihinDonemi(bugunTR(), donemGunu);
+  // ?gun=YYYY-AA-GG → o tarihin düştüğü dönem (işlem kaydından sonra dönüş için)
+  const ay = ayGecerliMi(ayParam)
+    ? ayParam
+    : typeof gunParam === "string" && /^\d{4}-\d{2}-\d{2}$/.test(gunParam)
+      ? tarihinDonemi(gunParam, donemGunu)
+      : buAy;
   const o = await getAyOzeti(ay);
   const kalan = o.gelir - o.gider;
   const limitOrani = o.toplamLimit ? o.gider / o.toplamLimit : 0;
@@ -72,10 +87,17 @@ async function CuzdanIcerigi({ searchParams }: { searchParams: PageProps<"/cuzda
         <Link href={`/cuzdan?ay=${ayKaydir(ay, -1)}`} className="rounded-xl px-4 py-2 text-xl font-extrabold" aria-label="Önceki ay">
           ‹
         </Link>
-        <p className="font-extrabold">
-          {ayAdi(ay)}
-          {ay === buAy && <span className="ml-2 text-xs font-bold text-vurgu">bu ay</span>}
-        </p>
+        <div className="text-center">
+          <p className="font-extrabold">
+            {ayAdi(ay)}
+            {ay === buAy && <span className="ml-2 text-xs font-bold text-vurgu">bu ay</span>}
+          </p>
+          {donemGunu > 1 && (
+            <Link href="/cuzdan/butce#donem" className="text-xs font-bold text-yazi-2">
+              {donemEtiketi(ay, donemGunu)}
+            </Link>
+          )}
+        </div>
         <Link
           href={`/cuzdan?ay=${ayKaydir(ay, 1)}`}
           className={`rounded-xl px-4 py-2 text-xl font-extrabold ${ay >= buAy ? "pointer-events-none opacity-30" : ""}`}

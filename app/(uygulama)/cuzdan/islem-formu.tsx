@@ -147,7 +147,7 @@ export function IslemFormu({
           disabled={siliniyor}
           onClick={() => {
             if (confirm("Bu kayıt silinsin mi? Geri alınamaz.")) {
-              startSil(() => islemSil(islem.id, islem.occurredOn.slice(0, 7)));
+              startSil(() => islemSil(islem.id, islem.occurredOn));
             }
           }}
           className="rounded-2xl px-5 py-3 font-bold text-vurgu disabled:opacity-50"

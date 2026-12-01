@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAileliOturum } from "@/lib/aile";
-import { ayKaydir } from "@/lib/cuzdan-sabitler";
+import { ayKaydir, donemAraligi, tarihinDonemi } from "@/lib/cuzdan-sabitler";
 import { bugunTR, gunFarki } from "@/lib/kiler-sabitler";
 
 export type AylikToplam = { ay: string; gelir: number; gider: number };
@@ -16,19 +16,21 @@ export type Analiz = {
 };
 
 export async function getAnaliz(): Promise<Analiz> {
-  await getAileliOturum();
+  const { aile } = await getAileliOturum();
+  const donemGunu = aile.donemGunu;
   const supabase = await createClient();
   const bugun = bugunTR();
-  const buAy = bugun.slice(0, 7);
+  const buAy = tarihinDonemi(bugun, donemGunu);
   const ilkAy = ayKaydir(buAy, -5);
+  const buDonemBaslangic = donemAraligi(buAy, donemGunu).baslangic;
   const otuzGunOnce = new Date(Date.parse(`${bugun}T00:00:00Z`) - 30 * 86_400_000).toISOString().slice(0, 10);
 
   const [t, m, p] = await Promise.all([
     supabase
       .from("transactions")
       .select("kind, amount, category, occurred_on")
-      .gte("occurred_on", `${ilkAy}-01`)
-      .lt("occurred_on", `${ayKaydir(buAy, 1)}-01`),
+      .gte("occurred_on", donemAraligi(ilkAy, donemGunu).baslangic)
+      .lt("occurred_on", donemAraligi(buAy, donemGunu).bitis),
     supabase
       .from("pantry_movements")
       .select("product_id, product_name, delta, created_at")
@@ -42,7 +44,7 @@ export async function getAnaliz(): Promise<Analiz> {
   const gecenAy = ayKaydir(buAy, -1);
   const kat = new Map<string, KategoriKarsilastirma>();
   for (const r of t.data ?? []) {
-    const ay = (r.occurred_on as string).slice(0, 7);
+    const ay = tarihinDonemi(r.occurred_on as string, donemGunu);
     const a = aylar.find((x) => x.ay === ay);
     const tutar = Number(r.amount);
     if (!a) continue;
@@ -79,7 +81,7 @@ export async function getAnaliz(): Promise<Analiz> {
   const israfKalemleri = [...israfMap.values()].sort((a, b) => (b.tahminiTutar ?? 0) - (a.tahminiTutar ?? 0) || b.adet - a.adet);
 
   const buAyGider = aylar[aylar.length - 1].gider;
-  const gecenGun = gunFarki(`${buAy}-01`, bugun) + 1;
+  const gecenGun = gunFarki(buDonemBaslangic, bugun) + 1;
 
   return {
     buAy,

@@ -9,6 +9,7 @@ export type Aile = {
   id: string;
   name: string;
   inviteCode: string;
+  donemGunu: number; // cüzdan ayının başladığı gün (maaş günü); 1 = takvim ayı
 };
 
 export type Oturum = {
@@ -31,7 +32,7 @@ export const getOturum = cache(async (): Promise<Oturum> => {
 
   const { data: uyelik, error } = await supabase
     .from("family_members")
-    .select("role, families(id, name, invite_code)")
+    .select("role, families(id, name, invite_code, month_start_day)")
     .eq("user_id", claims.sub)
     .maybeSingle();
 
@@ -41,13 +42,21 @@ export const getOturum = cache(async (): Promise<Oturum> => {
     id: string;
     name: string;
     invite_code: string;
+    month_start_day: number | null;
   } | null;
 
   return {
     userId: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     role: (uyelik?.role as Oturum["role"]) ?? null,
-    aile: family ? { id: family.id, name: family.name, inviteCode: family.invite_code } : null,
+    aile: family
+      ? {
+          id: family.id,
+          name: family.name,
+          inviteCode: family.invite_code,
+          donemGunu: Number(family.month_start_day ?? 1) || 1,
+        }
+      : null,
   };
 });
 

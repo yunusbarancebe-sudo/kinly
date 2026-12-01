@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getAileliOturum } from "@/lib/aile";
-import { ayKaydir } from "@/lib/cuzdan-sabitler";
+import { donemAraligi, tarihinDonemi } from "@/lib/cuzdan-sabitler";
+import { bugunTR } from "@/lib/kiler-sabitler";
 
 // Cüzdan veri okuma katmanı.
 
@@ -41,6 +42,12 @@ function satirdanIslem(r: Record<string, unknown>): Islem {
   };
 }
 
+// Bugünün düştüğü cüzdan dönemi ("YYYY-AA") ve ailenin maaş günü.
+export async function getBuDonem(): Promise<{ ay: string; gun: number }> {
+  const { aile } = await getAileliOturum();
+  return { ay: tarihinDonemi(bugunTR(), aile.donemGunu), gun: aile.donemGunu };
+}
+
 export const getButceler = cache(butceleriOku);
 
 async function butceleriOku(): Promise<Record<string, number>> {
@@ -54,8 +61,7 @@ async function butceleriOku(): Promise<Record<string, number>> {
 export async function getAyOzeti(ay: string): Promise<AyOzeti> {
   const { aile } = await getAileliOturum();
   const supabase = await createClient();
-  const baslangic = `${ay}-01`;
-  const bitis = `${ayKaydir(ay, 1)}-01`;
+  const { baslangic, bitis } = donemAraligi(ay, aile.donemGunu);
 
   const [islemSonuc, butceler, uyeSonuc] = await Promise.all([
     supabase

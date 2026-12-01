@@ -79,6 +79,43 @@ export function ayKaydir(ay: string, fark: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+// --- Maaş gününe göre dönem ---
+// gun = 1 → takvim ayı. gun >= 15 → dönem bittiği ayın adını alır (30 Kasım – 29 Aralık = "Aralık").
+// 2..14 → dönem başladığı ayın adını alır (5 Kasım – 4 Aralık = "Kasım").
+// Kısa aylarda gün, ayın son gününe çekilir (30 → Şubat'ta 28/29).
+
+function gunluTarih(ay: string, gun: number): string {
+  const [y, m] = ay.split("-").map(Number);
+  const sonGun = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${ay}-${String(Math.min(gun, sonGun)).padStart(2, "0")}`;
+}
+
+// Dönemin ilk günü ve bitişi (bitis dahil değil), "YYYY-AA-GG".
+export function donemAraligi(ay: string, gun: number): { baslangic: string; bitis: string } {
+  if (gun <= 1) return { baslangic: `${ay}-01`, bitis: `${ayKaydir(ay, 1)}-01` };
+  const ilkAy = gun >= 15 ? ayKaydir(ay, -1) : ay;
+  return { baslangic: gunluTarih(ilkAy, gun), bitis: gunluTarih(ayKaydir(ilkAy, 1), gun) };
+}
+
+// Bir tarihin hangi döneme ("YYYY-AA") düştüğü.
+export function tarihinDonemi(tarih: string, gun: number): string {
+  const ay = tarih.slice(0, 7);
+  for (const aday of [ay, ayKaydir(ay, 1), ayKaydir(ay, -1)]) {
+    const { baslangic, bitis } = donemAraligi(aday, gun);
+    if (tarih >= baslangic && tarih < bitis) return aday;
+  }
+  return ay;
+}
+
+const KISA_TARIH = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
+
+// "30 Kas – 29 Ara"
+export function donemEtiketi(ay: string, gun: number): string {
+  const { baslangic, bitis } = donemAraligi(ay, gun);
+  const son = new Date(Date.parse(`${bitis}T12:00:00Z`) - 86_400_000);
+  return `${KISA_TARIH.format(new Date(`${baslangic}T12:00:00Z`))} – ${KISA_TARIH.format(son)}`;
+}
+
 export function ayGecerliMi(ay: unknown): ay is string {
   return typeof ay === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(ay);
 }

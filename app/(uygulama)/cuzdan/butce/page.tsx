@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getAileliOturum } from "@/lib/aile";
 import { getButceler } from "@/lib/cuzdan";
+import { bugunTR } from "@/lib/kiler-sabitler";
 import { ButceFormu } from "./butce-formu";
+import { DonemFormu } from "./donem-formu";
 
 export const metadata: Metadata = { title: "Bütçe limitleri · kinly" };
 
@@ -15,8 +17,8 @@ export default function ButceSayfasi() {
           ←
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold">Bütçe limitleri</h1>
-          <p className="text-sm font-semibold text-yazi-2">Her ay için geçerli. Boş bırakılan limit yok demek.</p>
+          <h1 className="text-2xl font-extrabold">Ay ve limitler</h1>
+          <p className="text-sm font-semibold text-yazi-2">Maaş günü ve aylık harcama limitleri.</p>
         </div>
       </header>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-kart" />}>
@@ -29,5 +31,10 @@ export default function ButceSayfasi() {
 async function Icerik() {
   const { aile } = await getAileliOturum();
   const butceler = await getButceler();
-  return <ButceFormu familyId={aile.id} butceler={butceler} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <DonemFormu gun={aile.donemGunu} bugun={bugunTR()} />
+      <ButceFormu familyId={aile.id} butceler={butceler} />
+    </div>
+  );
 }
