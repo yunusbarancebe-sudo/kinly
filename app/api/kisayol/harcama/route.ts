@@ -13,12 +13,25 @@ export async function POST(istek: Request) {
   let kaynak = "bildirim";
   try {
     const tur = istek.headers.get("content-type") ?? "";
+    // Kısayoldaki alan adı yanlış yazılsa bile ("Metin", boş vb.) tüm yazı değerleri birleştirilir.
+    let alanlar: Record<string, unknown> | null = null;
     if (tur.includes("application/json")) {
-      const govde = (await istek.json()) as { metin?: unknown; text?: unknown; kaynak?: unknown };
-      metin = String(govde.metin ?? govde.text ?? "");
-      if (govde.kaynak === "siri") kaynak = "siri";
+      const govde: unknown = await istek.json();
+      if (typeof govde === "string") metin = govde;
+      else if (govde && typeof govde === "object") alanlar = govde as Record<string, unknown>;
+    } else if (tur.includes("form")) {
+      alanlar = Object.fromEntries((await istek.formData()).entries());
     } else {
       metin = await istek.text();
+    }
+    if (alanlar) {
+      for (const [ad, deger] of Object.entries(alanlar)) {
+        if (ad.toLowerCase() === "kaynak") {
+          if (String(deger).toLowerCase() === "siri") kaynak = "siri";
+        } else if (typeof deger === "string" || typeof deger === "number") {
+          metin += `${metin ? "\n" : ""}${deger}`;
+        }
+      }
     }
   } catch {
     return metinYanit("İstek okunamadı.", 400);
