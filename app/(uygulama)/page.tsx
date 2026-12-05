@@ -5,6 +5,7 @@ import { getAileliOturum, getAileUyeleri } from "@/lib/aile";
 import { getKilerOzeti } from "@/lib/kiler";
 import { getListeSayisi } from "@/lib/alisveris";
 import { getAyOzeti, getBuDonem } from "@/lib/cuzdan";
+import { getBekleyenler } from "@/lib/bekleyen";
 import { getYaklasanOdemeler } from "@/lib/sabit";
 import { getOkunmamisSayisi } from "@/lib/aile-kutusu";
 import { CanliYenile } from "@/components/canli-yenile";
@@ -31,6 +32,10 @@ export default function AnaSayfa() {
 
       <Suspense fallback={<div className="h-24 animate-pulse rounded-3xl bg-kart" />}>
         <Selam />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <BekleyenUyari />
       </Suspense>
 
       <Suspense fallback={<div className="mt-4 h-28 animate-pulse rounded-3xl bg-kart" />}>
@@ -165,6 +170,24 @@ async function KilerKarti() {
         />
       )}
     </div>
+  );
+}
+
+async function BekleyenUyari() {
+  const liste = await getBekleyenler();
+  if (liste.length === 0) return null;
+  const toplam = liste.reduce((s, b) => s + b.tutar, 0);
+  return (
+    <Link
+      href="/cuzdan"
+      className="mt-4 flex items-center justify-between gap-3 rounded-3xl border-2 border-vurgu/60 bg-kart p-5"
+    >
+      <div>
+        <p className="font-extrabold">🧾 {liste.length} harcama onay bekliyor</p>
+        <p className="mt-1 text-sm font-semibold text-yazi-2">Kategorisini seç, tek dokunuşla ekle</p>
+      </div>
+      <span className="shrink-0 text-lg font-extrabold text-vurgu">{tl(toplam, true)}</span>
+    </Link>
   );
 }
 

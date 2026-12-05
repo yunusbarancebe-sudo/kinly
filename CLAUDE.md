@@ -66,6 +66,11 @@ Slogan: **"Evin ve bütçenin ortak defteri"**.
 - Tarifler: `lib/tarifler.ts` (statik ~25 ev tarifi, anahtar kelime eşleşmesi), `kiler/tarifler/`.
 - Fotoğraf: Storage bucket `urun-gorselleri` (herkese açık okuma, aile klasörüne yazma `family_id/…`), `components/foto-yukle.tsx` (640 px JPEG'e küçültür).
 
+### Bekleyen harcamalar (banka bildirimi → Cüzdan)
+- iPhone başka uygulamanın bildirimini okuyamaz; çözüm: Kısayollar + Arkaya Dokunma → Ekran Görüntüsü Al → Görüntüden Metni Ayıkla → `POST /api/kisayol/harcama` (Siri anahtarıyla). Siri ile "250 Migros" da aynı uca gider (`kaynak: siri`).
+- `lib/harcama-ayikla.ts`: Enpara kalıbı ("GG/AA/YYYY tarihinde <no>-<YER> <ŞEHİR> TR firmasında X,XX TL tutarında harcama"), birden çok bildirim, serbest metin, mağaza adından kategori tahmini.
+- Tablo `pending_expenses` (aile okur/siler); `pending_add_by_token` (anonim, aynı tutar+yer+gün tekrar eklenmez), `pending_confirm` (işlemi yazar, bekleyeni siler). Kod: `lib/bekleyen.ts`, `cuzdan/bekleyen-harcamalar.tsx`, `cuzdan/bekleyen-actions.ts`; ana sayfada uyarı kartı; kurulum talimatı Ayarlar → Kısayollar.
+
 ### Aile kutusu (aile içi olaylar + mesajlar)
 - Tablo `family_notifications` (kind: gelir/gider/odeme/hedef/alisveris/mesaj/diger; realtime yayınında). `profiles.inbox_seen_at` okunmamış sayısı için.
 - `notify_family(kind, title, body, url)` olayı yazar ve diğer üyelerin push aboneliklerini döner; gönderim `lib/aile-bildirim.ts` → `aileyeBildir()` (hata asıl işlemi bozmaz). Yeni bir aile olayı eklemek = ilgili Server Action'da `await aileyeBildir(...)`.

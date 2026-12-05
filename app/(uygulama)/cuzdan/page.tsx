@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAyOzeti, type Islem } from "@/lib/cuzdan";
+import { getBekleyenler } from "@/lib/bekleyen";
+import { BekleyenHarcamalar } from "./bekleyen-harcamalar";
 import { bugunTR } from "@/lib/kiler-sabitler";
 import { getAileliOturum } from "@/lib/aile";
 import {
@@ -59,10 +61,24 @@ export default function CuzdanSayfasi({ searchParams }: PageProps<"/cuzdan">) {
         </Link>
       </div>
 
+      <Suspense fallback={null}>
+        <Bekleyenler />
+      </Suspense>
+
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-kart" />}>
         <CuzdanIcerigi searchParams={searchParams} />
       </Suspense>
     </>
+  );
+}
+
+async function Bekleyenler() {
+  const liste = await getBekleyenler();
+  if (liste.length === 0) return null;
+  return (
+    <div className="mb-4">
+      <BekleyenHarcamalar liste={liste} />
+    </div>
   );
 }
 

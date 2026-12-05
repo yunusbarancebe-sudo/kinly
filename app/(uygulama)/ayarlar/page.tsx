@@ -69,7 +69,7 @@ async function AyarlarIcerigi() {
       </Kart>
 
       <Kart>
-        <p className="mb-2 font-extrabold">🎙️ Siri ile listeye ekle</p>
+        <p className="mb-2 font-extrabold">⚡ Kısayollar: banka bildirimi ve Siri</p>
         <SiriKisayolu varMi={anahtarVar} />
       </Kart>
 
