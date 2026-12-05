@@ -28,7 +28,18 @@ export async function POST(istek: Request) {
   if (!anahtar) return metinYanit("Anahtar eksik. Kısayolu kinly Ayarlar'daki talimatla kur.", 401);
   const harcamalar = harcamalariAyikla(metin, bugunTR());
   if (harcamalar.length === 0) {
-    return metinYanit("Harcama bulunamadı. Bildirim tam görünüyor mu? Tutar ve yer okunabilmeli.", 200);
+    // Teşhis için okunan yazının başını geri göster (kart no'su vb. gizlenir).
+    const ozet = metin
+      .replace(/\s+/g, " ")
+      .replace(/\d{6,}/g, "…")
+      .trim()
+      .slice(0, 160);
+    return metinYanit(
+      ozet
+        ? `Harcama bulunamadı. Okunan yazı: "${ozet}"`
+        : "Harcama bulunamadı: Kinly'ye hiç yazı gelmedi. Kısayolda İstek Gövdesi'ndeki 'metin' alanına 'Ayıklanan Metin' seçili mi?",
+      200,
+    );
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

@@ -11,7 +11,7 @@ export type AyiklananHarcama = {
   kategori: string | null;
 };
 
-const TUTAR = String.raw`(\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)`;
+const TUTAR = String.raw`(\d{1,3}(?:\.\d{3})+(?:,\s?\d{1,2})?|\d+(?:[.,]\s?\d{1,2})?)`;
 
 function sayiyaCevir(ham: string): number | null {
   let s = ham.replace(/\s/g, "");
@@ -32,7 +32,7 @@ function baslikHarfi(s: string): string {
 function yeriTemizle(ham: string): string {
   let s = ham.replace(/\s+/g, " ").trim();
   s = s.replace(/^[\d*]{4,}\s*-\s*/, ""); // baştaki üye işyeri numarası
-  s = s.replace(/\s+[A-ZÇĞİÖŞÜ]+\s+TR$/u, ""); // sondaki "ISTANBUL TR"
+  s = s.replace(/\s+\S+\s+TR$/u, ""); // sondaki şehir + "TR" ("ISTANBUL TR", "Diyarbakir TR", "34 TR")
   s = s.replace(/\s+TR$/, "");
   return baslikHarfi(s).slice(0, 80);
 }
@@ -58,16 +58,24 @@ export function kategoriTahmin(yer: string): string | null {
 
 // Metindeki tüm banka harcama bildirimlerini bulur (Enpara ve benzer kalıplar).
 function bankaBildirimleri(metin: string, bugun: string): AyiklananHarcama[] {
-  const duz = metin.replace(/\s+/g, " ");
+  // NFKC: Enpara yazı tipindeki birleşik "ﬁ" harfini ("ﬁrmasında") normal "fi"ye çevirir.
+  const duz = metin
+    .normalize("NFKC")
+    .replace(/[​-‍﻿]/g, "")
+    .replace(/\s+/g, " ");
   const sonuc: AyiklananHarcama[] = [];
   // Her bildirim "... firmasında X TL tutarında harcama yapıldı" ile biter.
-  const desen = new RegExp(String.raw`([^]*?)\s*firmas[ıi]nda\s*${TUTAR}\s*TL\s*tutar[ıi]nda\s*harcama`, "giu");
+  // Ekrandan okunan yazıda harf hataları olabilir ("firmasinda", "TI", "tutarmda"), bu yüzden esnek.
+  const desen = new RegExp(
+    String.raw`([^]*?)\s*\S{0,3}rmas\S{0,5}\s*${TUTAR}\s*T\s?[LlI1|]\s*tuta\S*\s*harcam`,
+    "giu",
+  );
   for (const m of duz.matchAll(desen)) {
     const tutar = sayiyaCevir(m[2]);
     if (!tutar) continue;
     const parca = m[1];
     // Bu bildirime ait son "GG/AA/YYYY tarihinde" ifadesi; yer ondan sonrası.
-    const tarihler = [...parca.matchAll(/(\d{2})[/.](\d{2})[/.](\d{4})\s*tarihinde/gi)];
+    const tarihler = [...parca.matchAll(/(\d{2})\s?[/.Il1|]\s?(\d{2})\s?[/.Il1|]\s?(\d{4})\s*tar[ıi]h\S*/gi)];
     const son = tarihler.at(-1);
     let yerHam: string;
     let tarih = bugun;
@@ -101,7 +109,8 @@ function serbestMetin(metin: string, bugun: string): AyiklananHarcama | null {
   return { tutar, yer, tarih: bugun, kategori: kategoriTahmin(yer) };
 }
 
-export function harcamalariAyikla(metin: string, bugun: string): AyiklananHarcama[] {
+export function harcamalariAyikla(ham: string, bugun: string): AyiklananHarcama[] {
+  const metin = ham.normalize("NFKC");
   if (!metin.trim()) return [];
   const banka = bankaBildirimleri(metin, bugun);
   if (banka.length) return banka.slice(0, 10);
